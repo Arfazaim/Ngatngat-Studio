@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "path": ".agents/packs/claude-animation-skills/skills"
+    },
+    {
+      "path": ".agents/packs/remotion-skills/skills"
+    },
+    {
+      "path": ".agents/packs/auto-editor-skills/skills"
+    },
+    {
+      "path": ".agents/packs/awesome-claude-skills",
+      "exclude": [
+        "document-skills",
+        "connect-apps-plugin",
+        "template-skill"
+      ]
+    }
+  ]
+}
