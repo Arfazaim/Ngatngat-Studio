@@ -1,0 +1,13 @@
+# Episode outputs, renders, audio mixes, and working directories
+/episodes/
+*.mp4
+*.sheet.jpg
+*.snaps/
+.work/
+
+# Local env & dependencies
+.env
+node_modules/
+__pycache__/
+.venv/
+

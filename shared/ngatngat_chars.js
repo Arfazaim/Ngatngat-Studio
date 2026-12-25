@@ -1,8 +1,8 @@
-// Shared 2.5D character rig for Ngat Ngat: wraps drawStick (stick-figure) onto Three.js CanvasTexture planes.
-// Expects global drawStick, circle, ellipse, fillStroke, line, rrect, INK, TAU (from stick-figure lib.js + chars.js).
+// Shared 2.5D character rig for Ngat Ngat — calibrated to benchmark gaji-gorengan.mp4.
+// Uses MeshBasicMaterial + scene light tint so white heads stay crisp (#f6f2ea) while casting real 3D silhouette shadows via customDepthMaterial.
 
 export function makeStickBillboard(THREE, scene, {
-  cw = 512, ch = 640, worldH = 1.68, anchorY = 0.04,
+  cw = 512, ch = 640, worldH = 1.68, anchorY = 0.04, tint = 0xfffaf2,
 } = {}) {
   const cv = document.createElement('canvas');
   cv.width = cw;
@@ -10,17 +10,18 @@ export function makeStickBillboard(THREE, scene, {
   const ctx = cv.getContext('2d');
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
 
   const worldW = worldH * (cw / ch);
   const geo = new THREE.PlaneGeometry(worldW, worldH);
-  // Pivot at bottom-center so plane stands upright on ground at y = 0
   geo.translate(0, worldH * 0.5 - anchorY, 0);
 
-  const mat = new THREE.MeshLambertMaterial({
+  const mat = new THREE.MeshBasicMaterial({
     map: tex,
+    color: tint,
     alphaTest: 0.45,
     side: THREE.DoubleSide,
+    toneMapped: false,
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
@@ -33,7 +34,10 @@ export function makeStickBillboard(THREE, scene, {
   scene.add(mesh);
 
   return {
-    cv, ctx, tex, mesh,
+    cv, ctx, tex, mesh, mat,
+    setTint(hex) {
+      mat.color.set(hex);
+    },
     draw(fn) {
       ctx.clearRect(0, 0, cw, ch);
       fn(ctx, cw, ch);
@@ -41,19 +45,18 @@ export function makeStickBillboard(THREE, scene, {
     },
     place(x, y, z, camPos) {
       mesh.position.set(x, y, z);
-      // Billboard ONLY around Y axis to stay upright in 2.5D
       mesh.rotation.set(0, Math.atan2(camPos.x - x, camPos.z - z), 0);
     },
   };
 }
 
-function drawSarung(ctx, { x = 0, y = -0.34, wTop = 0.25, wBot = 0.31, h = 0.24, base = '#267342', dark = '#164728', hi = '#4ba86a', lw = 0.017 }) {
+function drawSarung(ctx, { x = 0, y = -0.34, wTop = 0.255, wBot = 0.29, h = 0.245, base = '#2e8b47', dark = '#1a572b', hi = '#d8f2dc', lw = 0.017 }) {
   const path = () => {
     ctx.beginPath();
     ctx.moveTo(x - wTop / 2, y);
     ctx.lineTo(x + wTop / 2, y);
     ctx.lineTo(x + wBot / 2, y + h);
-    ctx.quadraticCurveTo(x, y + h + 0.02, x - wBot / 2, y + h);
+    ctx.lineTo(x - wBot / 2, y + h);
     ctx.closePath();
   };
   path();
@@ -63,11 +66,13 @@ function drawSarung(ctx, { x = 0, y = -0.34, wTop = 0.25, wBot = 0.31, h = 0.24,
   path();
   ctx.clip();
   ctx.fillStyle = dark;
-  for (let i = -3; i <= 3; i++) ctx.fillRect(x + i * 0.07 - 0.012, y - 0.02, 0.024, h + 0.06);
-  for (let j = 0; j < 4; j++) ctx.fillRect(x - 0.3, y + 0.03 + j * 0.065, 0.6, 0.02);
+  for (let i = -2; i <= 2; i++) ctx.fillRect(x + i * 0.068 - 0.014, y - 0.02, 0.028, h + 0.06);
+  for (let j = 0; j < 4; j++) ctx.fillRect(x - 0.3, y + 0.03 + j * 0.062, 0.6, 0.022);
+  // Crisp white/pale-green plaid pinstripes like gaji-gorengan.mp4!
   ctx.fillStyle = hi;
-  for (let i = -2; i <= 2; i += 2) ctx.fillRect(x + i * 0.07 - 0.005, y - 0.02, 0.01, h + 0.06);
-  ctx.fillStyle = 'rgba(10,10,20,0.22)';
+  for (let i = -2; i <= 2; i++) ctx.fillRect(x + i * 0.068 + 0.018, y - 0.02, 0.007, h + 0.06);
+  for (let j = 0; j < 3; j++) ctx.fillRect(x - 0.3, y + 0.056 + j * 0.062, 0.6, 0.006);
+  ctx.fillStyle = 'rgba(15,15,25,0.16)';
   ctx.fillRect(x + 0.04, y - 0.02, 0.25, h + 0.08);
   ctx.restore();
   path();
@@ -76,45 +81,45 @@ function drawSarung(ctx, { x = 0, y = -0.34, wTop = 0.25, wBot = 0.31, h = 0.24,
 
 function drawPeci(ctx, hx, hy, hr, lw = 0.017) {
   ctx.save();
-  ctx.translate(hx + 0.015, hy - hr * 0.72);
-  ctx.rotate(0.16);
+  ctx.translate(hx + 0.012, hy - hr * 0.72);
+  ctx.rotate(0.11);
   const p = () => {
     ctx.beginPath();
-    ctx.moveTo(-hr * 0.88, 0.03);
-    ctx.lineTo(-hr * 0.78, -0.14);
-    ctx.quadraticCurveTo(0, -0.18, hr * 0.78, -0.14);
-    ctx.lineTo(hr * 0.88, 0.03);
-    ctx.quadraticCurveTo(0, 0.06, -hr * 0.88, 0.03);
+    ctx.moveTo(-hr * 0.90, 0.04);
+    ctx.lineTo(-hr * 0.80, -0.14);
+    ctx.quadraticCurveTo(0, -0.18, hr * 0.80, -0.14);
+    ctx.lineTo(hr * 0.90, 0.04);
+    ctx.quadraticCurveTo(0, 0.06, -hr * 0.90, 0.04);
     ctx.closePath();
   };
   p();
-  fillStroke(ctx, '#1b1b24', lw);
-  ctx.beginPath();
-  ctx.moveTo(-hr * 0.55, -0.11);
-  ctx.quadraticCurveTo(0, -0.135, hr * 0.55, -0.11);
-  ctx.lineWidth = 0.01;
-  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-  ctx.stroke();
+  fillStroke(ctx, '#1b1a20', lw);
   ctx.restore();
 }
 
-function drawHairRollers(ctx, hx, hy, hr, lw = 0.016) {
-  // Back hair bun + 3 colourful curlers on top of Mbak Sri's head
+function drawMbakSriHairAndRollers(ctx, hx, hy, hr, lw = 0.016) {
+  // Black curved hair cap over forehead + 3 pink striped hair rollers (matching gaji-gorengan.mp4!)
   ctx.save();
   ctx.translate(hx, hy);
+  ctx.beginPath();
+  ctx.arc(0, 0, hr + 0.008, Math.PI + 0.34, -0.34, false);
+  ctx.quadraticCurveTo(0, -hr * 0.48, -(hr + 0.008) * Math.cos(0.34), -(hr + 0.008) * Math.sin(0.34));
+  ctx.closePath();
+  fillStroke(ctx, '#1f1a1e', lw);
+
   const rollers = [
-    [-0.11, -hr * 0.92, -0.35, '#f06c9b'],
-    [0.0, -hr * 1.02, 0.04, '#5ec4e6'],
-    [0.11, -hr * 0.90, 0.38, '#f06c9b'],
+    [-0.115, -hr * 0.82, -0.42],
+    [0.0, -hr * 0.96, 0.0],
+    [0.115, -hr * 0.82, 0.42],
   ];
-  for (const [rx, ry, rot, col] of rollers) {
+  for (const [rx, ry, rot] of rollers) {
     ctx.save();
     ctx.translate(rx, ry);
     ctx.rotate(rot);
-    rrect(ctx, -0.055, -0.038, 0.11, 0.076, 0.025);
-    fillStroke(ctx, col, lw);
-    line(ctx, -0.025, -0.035, -0.025, 0.035, 0.008);
-    line(ctx, 0.025, -0.035, 0.025, 0.035, 0.008);
+    rrect(ctx, -0.056, -0.036, 0.112, 0.072, 0.026);
+    fillStroke(ctx, '#f27999', lw);
+    line(ctx, -0.022, -0.033, -0.022, 0.033, 0.010);
+    line(ctx, 0.022, -0.033, 0.022, 0.033, 0.010);
     ctx.restore();
   }
   ctx.restore();
@@ -123,50 +128,75 @@ function drawHairRollers(ctx, hx, hy, hr, lw = 0.016) {
 function drawDaster(ctx, lw = 0.017) {
   const p = () => {
     ctx.beginPath();
-    ctx.moveTo(-0.13, -0.59);
-    ctx.quadraticCurveTo(0, -0.54, 0.13, -0.59);
-    ctx.lineTo(0.18, -0.11);
-    ctx.quadraticCurveTo(0, -0.08, -0.18, -0.11);
+    ctx.moveTo(-0.125, -0.59);
+    ctx.quadraticCurveTo(0, -0.54, 0.125, -0.59);
+    ctx.lineTo(0.185, -0.11);
+    ctx.quadraticCurveTo(0, -0.085, -0.185, -0.11);
     ctx.closePath();
   };
   p();
-  ctx.fillStyle = '#cf323a';
+  ctx.fillStyle = '#d93430';
   ctx.fill();
   ctx.save();
   p();
   ctx.clip();
-  const flowers = [[-0.07, -0.47], [0.06, -0.44], [-0.02, -0.35], [-0.1, -0.25], [0.08, -0.23], [0.0, -0.16]];
+  const flowers = [[-0.065, -0.48], [0.06, -0.43], [-0.02, -0.34], [-0.095, -0.23], [0.08, -0.22], [0.0, -0.15]];
   for (const [fx, fy] of flowers) {
     for (let a = 0; a < 5; a++) {
       const ang = (a / 5) * TAU;
-      circle(ctx, fx + Math.cos(ang) * 0.017, fy + Math.sin(ang) * 0.017, 0.012);
-      ctx.fillStyle = '#fff3cf';
+      circle(ctx, fx + Math.cos(ang) * 0.018, fy + Math.sin(ang) * 0.018, 0.013);
+      ctx.fillStyle = '#fff7e0';
       ctx.fill();
     }
-    circle(ctx, fx, fy, 0.009);
-    ctx.fillStyle = '#f5b82e';
+    circle(ctx, fx, fy, 0.010);
+    ctx.fillStyle = '#f5a623';
     ctx.fill();
   }
-  ctx.fillStyle = 'rgba(25,10,25,0.22)';
+  ctx.fillStyle = 'rgba(25,10,20,0.16)';
   ctx.fillRect(0.05, -0.62, 0.2, 0.56);
   ctx.restore();
   p();
   fillStroke(ctx, null, lw);
 }
 
+function drawPakDarmoSideHair(ctx, hx, hy, hr, lw = 0.015) {
+  // Balding top with black side-temple hair tufts like gaji-gorengan.mp4!
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(hx + s * (hr * 0.90), hy - hr * 0.22, 0.032, 0.068, s * 0.22, 0, TAU);
+    fillStroke(ctx, '#1e191f', lw);
+  }
+}
+
 function drawMustache(ctx, hx, hy, turn = 0, lw = 0.012) {
   const mx = hx + turn * 0.06;
-  const my = hy + 0.048;
+  const my = hy + 0.050;
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(mx, my - 0.012);
-  ctx.quadraticCurveTo(mx - 0.05, my - 0.03, mx - 0.088, my + 0.012);
-  ctx.quadraticCurveTo(mx - 0.045, my + 0.024, mx, my + 0.008);
-  ctx.quadraticCurveTo(mx + 0.045, my + 0.024, mx + 0.088, my + 0.012);
-  ctx.quadraticCurveTo(mx + 0.05, my - 0.03, mx, my - 0.012);
+  ctx.moveTo(mx, my - 0.014);
+  ctx.quadraticCurveTo(mx - 0.055, my - 0.034, mx - 0.095, my + 0.014);
+  ctx.quadraticCurveTo(mx - 0.048, my + 0.026, mx, my + 0.008);
+  ctx.quadraticCurveTo(mx + 0.048, my + 0.026, mx + 0.095, my + 0.014);
+  ctx.quadraticCurveTo(mx + 0.055, my - 0.034, mx, my - 0.014);
   ctx.closePath();
   fillStroke(ctx, '#1e191f', lw);
   ctx.restore();
+}
+
+function drawTears(ctx, hx, hy, turn = 0) {
+  const ey = hy + 0.028;
+  for (const side of [-1, 1]) {
+    const x = hx + side * 0.078 + turn * 0.06;
+    ellipse(ctx, x + side * 0.014, ey, 0.018, 0.013, side * 0.25);
+    ctx.fillStyle = '#9fe2ff';
+    ctx.fill();
+    ctx.lineWidth = 0.006;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    circle(ctx, x + side * 0.011, ey - 0.003, 0.005);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  }
 }
 
 function inCharTransform(ctx, o, s, fn) {
@@ -188,17 +218,31 @@ export function drawRaka(ctx, cw, ch, opts = {}) {
     hat: 'none',
     belt: false,
     shadow: false,
-    cols: ['#d8ded8', '#d8ded8'],
+    cols: ['#eee6d5', '#eee6d5'],
     ...opts,
   };
   drawStick(ctx, o);
   inCharTransform(ctx, o, s, () => {
-    drawSarung(ctx, { y: opts.sitting ? -0.35 : -0.34, h: opts.sitting ? 0.21 : 0.24, wBot: opts.sitting ? 0.34 : 0.30 });
+    if (opts.noSarung) {
+      rrect(ctx, -0.135, -0.34, 0.125, 0.14, 0.03);
+      fillStroke(ctx, '#263859', 0.016);
+      rrect(ctx, 0.01, -0.34, 0.125, 0.14, 0.03);
+      fillStroke(ctx, '#263859', 0.016);
+    } else {
+      drawSarung(ctx, { y: opts.sitting ? -0.35 : -0.34, h: opts.sitting ? 0.21 : 0.245, wBot: opts.sitting ? 0.33 : 0.295 });
+    }
     ctx.save();
     ctx.translate(0, -0.765);
     ctx.rotate(o.headTilt || 0);
     ctx.translate(0, 0.765);
     drawPeci(ctx, 0, -0.765, 0.19);
+    if (opts.sweat) {
+      ctx.beginPath();
+      ctx.moveTo(0.14, -0.86);
+      ctx.quadraticCurveTo(0.175, -0.81, 0.14, -0.785);
+      ctx.quadraticCurveTo(0.105, -0.81, 0.14, -0.86);
+      fillStroke(ctx, '#7fd4ff', 0.012);
+    }
     ctx.restore();
   });
 }
@@ -212,7 +256,7 @@ export function drawMbakSri(ctx, cw, ch, opts = {}) {
     hat: 'none',
     belt: false,
     shadow: false,
-    cols: ['#cf323a', '#cf323a'],
+    cols: ['#d93430', '#d93430'],
     ...opts,
   };
   drawStick(ctx, o);
@@ -222,131 +266,171 @@ export function drawMbakSri(ctx, cw, ch, opts = {}) {
     ctx.translate(0, -0.765);
     ctx.rotate(o.headTilt || 0);
     ctx.translate(0, 0.765);
-    drawHairRollers(ctx, 0, -0.765, 0.19);
+    drawMbakSriHairAndRollers(ctx, 0, -0.765, 0.19);
+    if (opts.tears) drawTears(ctx, 0, -0.765, (o.face && o.face.turn) || 0);
     ctx.restore();
   });
 }
 
 export function drawPakDarmo(ctx, cw, ch, opts = {}) {
   const s = opts.s || 415;
+  const propFn = opts.screwdriver ? (c, k, hp, ang) => {
+    if (k !== 'R') return;
+    c.save();
+    c.translate(hp[0], hp[1]);
+    c.rotate(ang - 0.5);
+    line(c, 0, 0, 0, -0.17, 0.016, '#8d99a6');
+    rrect(c, -0.024, -0.06, 0.048, 0.09, 0.018);
+    fillStroke(c, '#e04235', 0.014);
+    c.restore();
+  } : opts.prop;
   const o = {
     x: cw * 0.5,
     y: ch - 32,
     s,
     hat: 'none',
-    belt: false,
+    belt: true,
     shadow: false,
-    cols: ['#f2eee2', '#f2eee2'],
+    cols: ['#f7f5ee', '#f7f5ee'],
     ...opts,
+    prop: propFn,
   };
   drawStick(ctx, o);
   inCharTransform(ctx, o, s, () => {
-    // Singlet neckline cutout + dark sarung celana
+    // Deep singlet U-neck scoop
     ctx.save();
     ctx.beginPath();
-    ctx.arc(0, -0.585, 0.055, 0, Math.PI, false);
-    ctx.fillStyle = '#e5cfa8';
+    ctx.ellipse(0, -0.585, 0.062, 0.065, 0, 0, Math.PI, false);
+    ctx.fillStyle = '#ead8bc';
     ctx.fill();
-    line(ctx, -0.055, -0.585, 0.055, -0.585, 0.015);
+    ctx.lineWidth = 0.015;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
     ctx.restore();
-    drawSarung(ctx, { y: -0.34, h: 0.23, wTop: 0.26, wBot: 0.29, base: '#2c3d59', dark: '#1b2638', hi: '#465e85' });
+
     ctx.save();
     ctx.translate(0, -0.765);
     ctx.rotate(o.headTilt || 0);
     ctx.translate(0, 0.765);
+    drawPakDarmoSideHair(ctx, 0, -0.765, 0.19);
     drawMustache(ctx, 0, -0.765, (o.face && o.face.turn) || 0);
+    if (opts.tears) drawTears(ctx, 0, -0.765, (o.face && o.face.turn) || 0);
     ctx.restore();
   });
 }
 
-export function drawOyen(ctx, cw, ch, { hiss = false, flip = 1, t = 0 } = {}) {
+export function drawOyen(ctx, cw, ch, { hiss = false, sleeping = false, flip = 1, t = 0 } = {}) {
   ctx.save();
   ctx.translate(cw * 0.5, ch - 26);
-  ctx.scale(290 * flip, 290);
-  const lw = 0.022;
+  ctx.scale(300 * flip, 300);
+  const lw = 0.020;
 
-  // Tail (puffed & curved up when hissing)
+  // Tail
   ctx.beginPath();
   if (hiss) {
-    ctx.moveTo(-0.22, -0.36);
-    ctx.quadraticCurveTo(-0.44, -0.68, -0.32, -0.82 + Math.sin(t * 24) * 0.03);
+    ctx.moveTo(0.14, -0.22);
+    ctx.quadraticCurveTo(0.36, -0.54, 0.28, -0.72 + Math.sin(t * 24) * 0.03);
   } else {
-    ctx.moveTo(-0.2, -0.26);
-    ctx.quadraticCurveTo(-0.42, -0.44, -0.35, -0.62 + Math.sin(t * 4) * 0.04);
+    ctx.moveTo(0.14, -0.14);
+    ctx.quadraticCurveTo(0.34, -0.22, 0.30, -0.44 + Math.sin(t * 4) * 0.03);
   }
-  ctx.lineWidth = hiss ? 0.085 : 0.055;
+  ctx.lineWidth = hiss ? 0.080 : 0.056;
   ctx.strokeStyle = INK;
   ctx.lineCap = 'round';
   ctx.stroke();
-  ctx.lineWidth = hiss ? 0.052 : 0.03;
-  ctx.strokeStyle = '#ec882a';
+  ctx.lineWidth = hiss ? 0.048 : 0.032;
+  ctx.strokeStyle = '#ee8526';
   ctx.stroke();
 
-  // Legs
-  for (const lx of [-0.15, -0.05, 0.08, 0.17]) {
-    line(ctx, lx, -0.2, lx + (hiss ? (lx < 0 ? -0.03 : 0.03) : 0), -0.02, 0.042, INK);
-    line(ctx, lx, -0.2, lx + (hiss ? (lx < 0 ? -0.03 : 0.03) : 0), -0.02, 0.022, '#f49a3c');
-  }
-
-  // Arched or normal cat body
-  ctx.beginPath();
-  if (hiss) {
-    ctx.ellipse(-0.02, -0.34, 0.24, 0.17, -0.15, 0, TAU);
-  } else {
-    ctx.ellipse(-0.02, -0.27, 0.23, 0.13, 0, 0, TAU);
-  }
-  fillStroke(ctx, '#ec882a', lw);
-
-  // Cream chest
-  ellipse(ctx, 0.14, -0.28, 0.08, 0.09, 0.2);
-  ctx.fillStyle = '#fde6c2';
+  // Sitting plump tabby body (front-3/4 sitting posture like gaji-gorengan.mp4!)
+  ellipse(ctx, 0, -0.20, 0.16, 0.15);
+  fillStroke(ctx, '#ee8526', lw);
+  // Dark tabby side stripes
+  line(ctx, -0.13, -0.23, -0.07, -0.22, 0.015, '#8a3e0d');
+  line(ctx, 0.07, -0.22, 0.13, -0.23, 0.015, '#8a3e0d');
+  // White/cream chest patch
+  ellipse(ctx, -0.01, -0.19, 0.075, 0.085);
+  ctx.fillStyle = '#fff5e4';
   ctx.fill();
 
-  // Head
-  const hx = 0.21, hy = hiss ? -0.47 : -0.44;
-  // Ears
-  for (const ex of [-0.09, 0.08]) {
+  // Cute round white front paws
+  for (const px of [-0.07, 0.05]) {
+    ellipse(ctx, px, -0.045, 0.052, 0.034);
+    fillStroke(ctx, '#fff5e4', 0.016);
+  }
+
+  // Head + pointy ears with pink insides
+  const hx = -0.01, hy = hiss ? -0.44 : -0.41;
+  for (const s of [-1, 1]) {
     ctx.beginPath();
-    ctx.moveTo(hx + ex - 0.05, hy - 0.06);
-    ctx.lineTo(hx + ex + (ex < 0 ? -0.04 : 0.04), hy - 0.22);
-    ctx.lineTo(hx + ex + 0.06, hy - 0.06);
+    ctx.moveTo(hx + s * 0.04, hy - 0.11);
+    ctx.lineTo(hx + s * 0.145, hy - 0.24);
+    ctx.lineTo(hx + s * 0.155, hy - 0.05);
     ctx.closePath();
-    fillStroke(ctx, '#ec882a', lw);
+    fillStroke(ctx, '#ee8526', lw);
+    ctx.beginPath();
+    ctx.moveTo(hx + s * 0.065, hy - 0.115);
+    ctx.lineTo(hx + s * 0.13, hy - 0.20);
+    ctx.lineTo(hx + s * 0.135, hy - 0.08);
+    ctx.closePath();
+    ctx.fillStyle = '#f28c8c';
+    ctx.fill();
   }
-  circle(ctx, hx, hy, 0.145);
-  fillStroke(ctx, '#ec882a', lw);
+  circle(ctx, hx, hy, 0.155);
+  fillStroke(ctx, '#ee8526', lw);
 
-  // Tabby forehead stripes
-  for (const sx of [-0.04, 0, 0.04]) line(ctx, hx + sx, hy - 0.125, hx + sx * 0.6, hy - 0.075, 0.014, '#a84712');
+  // Forehead tabby stripes
+  for (const sx of [-0.038, 0, 0.038]) line(ctx, hx + sx, hy - 0.13, hx + sx * 0.7, hy - 0.075, 0.015, '#592608');
 
-  // Muzzle
-  ellipse(ctx, hx + 0.03, hy + 0.04, 0.07, 0.055);
-  ctx.fillStyle = '#fde6c2';
+  // Cream muzzle + whiskers
+  ellipse(ctx, hx, hy + 0.048, 0.068, 0.048);
+  ctx.fillStyle = '#fff5e4';
   ctx.fill();
+  for (const s of [-1, 1]) {
+    line(ctx, hx + s * 0.11, hy + 0.02, hx + s * 0.20, hy + 0.01, 0.009);
+    line(ctx, hx + s * 0.11, hy + 0.045, hx + s * 0.20, hy + 0.055, 0.009);
+  }
 
   // Eyes
-  for (const ex of [-0.045, 0.065]) {
-    ellipse(ctx, hx + ex, hy - 0.01, 0.028, hiss ? 0.033 : 0.028);
-    fillStroke(ctx, hiss ? '#fff69b' : '#ffffff', 0.012);
-    ellipse(ctx, hx + ex + 0.004, hy - 0.01, hiss ? 0.008 : 0.015, 0.019);
-    ctx.fillStyle = INK;
-    ctx.fill();
+  for (const s of [-1, 1]) {
+    const ex = hx + s * 0.058;
+    if (sleeping) {
+      ctx.beginPath();
+      ctx.arc(ex, hy - 0.01, 0.025, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.lineWidth = 0.016;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+    } else if (hiss) {
+      ellipse(ctx, ex, hy - 0.01, 0.030, 0.034);
+      fillStroke(ctx, '#fff69b', 0.012);
+      ellipse(ctx, ex, hy - 0.01, 0.009, 0.022);
+      ctx.fillStyle = INK;
+      ctx.fill();
+    } else {
+      circle(ctx, ex, hy - 0.01, 0.020);
+      ctx.fillStyle = INK;
+      ctx.fill();
+      circle(ctx, ex - 0.005, hy - 0.016, 0.006);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+    }
   }
 
-  // Nose & mouth
-  circle(ctx, hx + 0.025, hy + 0.025, 0.014);
-  ctx.fillStyle = '#e05b6d';
+  // Pink nose & mouth
+  circle(ctx, hx, hy + 0.032, 0.015);
+  ctx.fillStyle = '#e36474';
   ctx.fill();
   if (hiss) {
-    ellipse(ctx, hx + 0.025, hy + 0.068, 0.034, 0.028);
+    ellipse(ctx, hx, hy + 0.068, 0.032, 0.024);
     fillStroke(ctx, '#731e2b', 0.012);
-    // Tiny fangs
-    ctx.fillStyle = '#fff';
+  } else {
     ctx.beginPath();
-    ctx.moveTo(hx + 0.005, hy + 0.046);
-    ctx.lineTo(hx + 0.015, hy + 0.068);
-    ctx.lineTo(hx + 0.023, hy + 0.046);
-    ctx.fill();
+    ctx.arc(hx - 0.016, hy + 0.050, 0.016, 0, Math.PI * 0.85);
+    ctx.moveTo(hx + 0.016 + 0.016, hy + 0.050);
+    ctx.arc(hx + 0.016, hy + 0.050, 0.016, 0.15 * Math.PI, Math.PI);
+    ctx.lineWidth = 0.010;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
   }
   ctx.restore();
 }
