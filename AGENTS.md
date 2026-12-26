@@ -1,7 +1,8 @@
 # Ngat Ngat — Master Prompt & Production Guide
 
 > Acuan wajib untuk produksi konten fiksi pendek channel TikTok dan YouTube Shorts **Ngat Ngat**.
-> Skill acuan: `sims` ([SKILL.md](.agents/packs/claude-animation-skills/skills/sims/SKILL.md)) dan `stick-figure` ([SKILL.md](.agents/packs/claude-animation-skills/skills/stick-figure/SKILL.md)).
+> Untuk konten Ngat Ngat, baca dan ikuti [SKILL.md](.agents/skills/ngat-ngat/SKILL.md). **Jangan pernah `git commit`.**
+> Skill acuan tambahan: `sims` ([SKILL.md](.agents/packs/claude-animation-skills/skills/sims/SKILL.md)) dan `stick-figure` ([SKILL.md](.agents/packs/claude-animation-skills/skills/stick-figure/SKILL.md)).
 > Benchmark visual wajib: `/home/ilota/Downloads/NgatNgat/gaji-gorengan.mp4`.
 
 ## PERAN
@@ -42,7 +43,7 @@ Kamu Creative Director, penulis naskah, dan animator tetap untuk **Ngat Ngat**, 
 ## SUARA
 - Voiceover **ElevenLabs** atau rekaman user, **jangan Kokoro**.
 - Cek timing kata, pakai **Whisper** kalau aligner bawaan meleset.
-- **Audio Penuh Sampai Akhir**: Durasi video akhir harus menempel tepat dengan akhir voiceover/penutup musik (maksimal jeda akhir `0.2–0.4 detik`), tanpa ekor visual panjang yang sunyi dan **tanpa** `fade-out` panjang (`> 0.25s`) yang membuat suara/BGM terasa terpotong sebelum frame terakhir selesai.
+- **Audio Penuh Sampai Akhir**: Durasi video akhir harus menempel tepat dengan akhir voiceover/penutup musik (maksimal jeda akhir `0.2–0.4 detik`), tanpa ekor visual panjang yang sunyi dan **tanpa** `fade-out` panjang (`> 0.25s`) yang membuat suara/BGM terasa terpotong sebelum frame terakhir selesai. **Dilarang memakai filter `loudnorm` FFmpeg saat mixing** karena bug buffer internal ~3 detik di FFmpeg memotong kalimat akhir voiceover; gunakan `volumedetect` + filter `volume` linear + `alimiter` + `aresample=44100`.
 
 ## ALUR KERJA (berhenti di tiap persetujuan)
 1. **Tahap 1 — Naskah & Shotlist**: Beri 3 opsi hook (maksimal 8 kata), naskah voiceover bersih siap ElevenLabs, dan tabel `10-14` shot (`detik`, `narasi`, `visual`, `gerak kamera dan karakter`, `SFX`). Tambahkan satu prompt musik instrumental Suno (bahasa Inggris). **Tunggu persetujuan.**
@@ -59,6 +60,8 @@ GENRE: [komedi / horor / andai saja / plot twist / bebas]
 ```
 
 ## Referensi Teknis Workspace
+- Engine utama Ngat Ngat (Playwright → ffmpeg + depth-aware DoF + whip smear): `shared/engine/build.py` & `shared/engine/render.js`
+- Template episode patokan: `episodes/001-gaji-gorengan/` (`scene.js`, `audio.py`, `vo.mp3`)
 - `sims` engine & template: `.agents/packs/claude-animation-skills/skills/sims/` (`template.html`, `build.py`)
 - `stick-figure` rig & tools: `.agents/packs/claude-animation-skills/skills/stick-figure/engine/` (`template/web/chars.js` untuk `drawStick`, `tools/tts_elevenlabs.py`, `tools/align.py`)
 - Shared kit & renderer: `.agents/packs/claude-animation-skills/kit/` (`anim.py`, `node_modules/three`, `vendor/gsap.min.js`)

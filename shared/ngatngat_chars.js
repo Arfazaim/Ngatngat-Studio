@@ -266,6 +266,18 @@ export function drawMbakSri(ctx, cw, ch, opts = {}) {
     ctx.translate(0, -0.765);
     ctx.rotate(o.headTilt || 0);
     ctx.translate(0, 0.765);
+    if (opts.pale) {
+      ctx.save();
+      circle(ctx, 0, -0.765, 0.182);
+      ctx.fillStyle = 'rgba(150, 185, 225, 0.28)';
+      ctx.fill();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(0.135, -0.83);
+      ctx.quadraticCurveTo(0.168, -0.785, 0.135, -0.76);
+      ctx.quadraticCurveTo(0.102, -0.785, 0.135, -0.83);
+      fillStroke(ctx, '#8fd8ff', 0.011);
+    }
     drawMbakSriHairAndRollers(ctx, 0, -0.765, 0.19);
     if (opts.tears) drawTears(ctx, 0, -0.765, (o.face && o.face.turn) || 0);
     ctx.restore();
@@ -313,6 +325,25 @@ export function drawPakDarmo(ctx, cw, ch, opts = {}) {
     ctx.rotate(o.headTilt || 0);
     ctx.translate(0, 0.765);
     drawPakDarmoSideHair(ctx, 0, -0.765, 0.19);
+    if (opts.creepySmile) {
+      // Unnaturally wide tight-toothed grin for Eps 2 morning twist!
+      const hy = -0.765, my = hy + 0.088;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-0.125, my - 0.025);
+      ctx.quadraticCurveTo(0, my + 0.055, 0.125, my - 0.025);
+      ctx.quadraticCurveTo(0, my + 0.105, -0.125, my - 0.025);
+      ctx.closePath();
+      fillStroke(ctx, '#f8f9fb', 0.011);
+      ctx.clip();
+      ctx.strokeStyle = '#1b1a20';
+      ctx.lineWidth = 0.006;
+      for (let i = -5; i <= 5; i++) {
+        const tx = i * 0.021;
+        ctx.beginPath(); ctx.moveTo(tx, my - 0.04); ctx.lineTo(tx, my + 0.12); ctx.stroke();
+      }
+      ctx.restore();
+    }
     drawMustache(ctx, 0, -0.765, (o.face && o.face.turn) || 0);
     if (opts.tears) drawTears(ctx, 0, -0.765, (o.face && o.face.turn) || 0);
     ctx.restore();
@@ -431,6 +462,289 @@ export function drawOyen(ctx, cw, ch, { hiss = false, sleeping = false, flip = 1
     ctx.lineWidth = 0.010;
     ctx.strokeStyle = INK;
     ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ============================================================
+// SI JANGKUNG — Entity for "Jangan Menyahut" 3-Episode Series
+// Tall (~2x Raka), floating 5cm off ground, damp ragged grey-white cloth,
+// sideways-bent neck, long arms with pointed dragging fingers, eyeless/noseless,
+// wide tight-toothed grin, and 16Hz trembling/jittery ink outline!
+// ============================================================
+function jHash(seed, k) {
+  const x = Math.sin(seed * 127.1 + k * 311.7) * 43758.5453;
+  return (x - Math.floor(x)) * 2 - 1;
+}
+
+function jitterFillStroke(ctx, pathFn, fillStyle, lw, seed, amp = 0.0045) {
+  if (fillStyle) {
+    pathFn();
+    ctx.fillStyle = fillStyle;
+    ctx.fill();
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.save();
+    ctx.translate(jHash(seed, pass * 7 + 1) * amp, jHash(seed, pass * 7 + 2) * amp);
+    pathFn();
+    ctx.lineWidth = lw * (pass === 0 ? 1.0 : 0.68);
+    ctx.strokeStyle = pass === 0 ? INK : 'rgba(18,16,22,0.78)';
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+export function drawSiJangkung(ctx, cw, ch, {
+  t = 0,
+  flip = 1,
+  neckTilt = 1.05,
+  backView = false,
+  upsideDown = false,
+  shadowHead = false,
+  lowerOnly = false,
+  upperOnly = false,
+  mouthOpen = 0.0,
+  gripSide = 0, // -1 or 1 to extend one bony hand sideways (e.g. gripping sheet edge)
+} = {}) {
+  const seed = Math.floor(t * 16) + 1;
+  ctx.save();
+  if (upsideDown) {
+    ctx.translate(cw * 0.5, 24);
+    ctx.scale(295 * flip, -295);
+  } else {
+    // Leaves ~46px (~7-8cm in 3.1m worldH) empty below toes so feet clearly float off ground!
+    ctx.translate(cw * 0.5, ch - 48);
+    ctx.scale(295 * flip, 295);
+  }
+  const lw = 0.013;
+  const skin = '#c9cfd8';
+  const skinDark = '#8b93a1';
+
+  if (!upperOnly) {
+    // 1. Thin skeletal pale legs + pointed drooping feet clearly floating above ground
+    for (const [idx, sx] of [[0, -0.072], [1, 0.072]]) {
+      const sway = Math.sin(t * 1.6 + idx * 1.5) * 0.010;
+      const kneeX = sx * 0.96 + sway * 0.4;
+      const ankleX = sx + sway;
+      const legShape = () => {
+        ctx.beginPath();
+        ctx.moveTo(sx - 0.018, -0.50);
+        ctx.lineTo(sx + 0.018, -0.50);
+        ctx.lineTo(kneeX + 0.014, -0.25);
+        ctx.lineTo(ankleX + 0.011, -0.085);
+        ctx.lineTo(ankleX + (idx === 0 ? -0.010 : 0.022), 0.005); // pointed dangling toes!
+        ctx.lineTo(ankleX - 0.013, -0.075);
+        ctx.lineTo(kneeX - 0.014, -0.25);
+        ctx.closePath();
+      };
+      jitterFillStroke(ctx, legShape, skin, 0.011, seed + idx * 5, 0.003);
+      // Subtle ankle/shin shadow line
+      ctx.save();
+      legShape();
+      ctx.clip();
+      ctx.fillStyle = 'rgba(35, 42, 58, 0.25)';
+      ctx.fillRect(sx, -0.52, 0.04, 0.55);
+      ctx.restore();
+    }
+  }
+
+  // 2. Extra-long arms with razor-pointed fingers
+  if (!lowerOnly || gripSide !== 0) {
+    for (const [idx, side] of [[0, -1], [1, 1]]) {
+      if (lowerOnly && gripSide !== side) continue;
+      const shX = side * 0.145, shY = -1.62;
+      const gripping = gripSide === side;
+      const elX = gripping ? side * 0.34 : side * (0.21 + Math.sin(t * 1.3 + idx) * 0.01);
+      const elY = gripping ? -1.24 : -0.96;
+      const wrX = gripping ? side * 0.52 : side * (0.24 + Math.sin(t * 1.3 + idx) * 0.015);
+      const wrY = gripping ? -1.12 : (upperOnly ? -0.88 : -0.22);
+
+      const armPath = () => {
+        ctx.beginPath();
+        ctx.moveTo(shX, shY);
+        ctx.lineTo(elX, elY);
+        ctx.lineTo(wrX, wrY);
+      };
+      jitterFillStroke(ctx, armPath, null, 0.025, seed + 30 + idx);
+      ctx.save();
+      armPath();
+      ctx.lineWidth = 0.013;
+      ctx.strokeStyle = skinDark;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.restore();
+
+      for (let f = -1.5; f <= 1.5; f += 1) {
+        const fx = wrX + (gripping ? side * 0.135 : f * 0.018 + side * 0.012);
+        const fy = wrY + (gripping ? f * 0.028 : 0.18 - Math.abs(f) * 0.018);
+        const fPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(wrX + (gripping ? 0 : f * 0.008), wrY);
+          ctx.lineTo(fx, fy);
+        };
+        jitterFillStroke(ctx, fPath, null, 0.011, seed + 40 + idx * 4 + f);
+      }
+    }
+  }
+
+  // 3. Tall tattered grey-white shroud, damp & organically frayed at bottom hem
+  const topY = lowerOnly ? -0.92 : -1.68;
+  const botY = upperOnly ? -0.82 : -0.32;
+  const robePath = () => {
+    ctx.beginPath();
+    ctx.moveTo(-0.145, topY);
+    ctx.quadraticCurveTo(0, topY - 0.03, 0.145, topY);
+    ctx.lineTo(0.20, (topY + botY) * 0.5);
+    ctx.lineTo(0.215, botY);
+    if (upperOnly) {
+      ctx.lineTo(-0.215, botY);
+    } else {
+      // Organic uneven wet torn cloth strips (not uniform zigzags!)
+      ctx.quadraticCurveTo(0.19, botY + 0.09, 0.165, botY + 0.10);
+      ctx.lineTo(0.14, botY - 0.01);
+      ctx.quadraticCurveTo(0.10, botY + 0.05, 0.065, botY + 0.13);
+      ctx.lineTo(0.035, botY + 0.02);
+      ctx.quadraticCurveTo(-0.01, botY + 0.06, -0.035, botY + 0.01);
+      ctx.quadraticCurveTo(-0.075, botY + 0.12, -0.105, botY + 0.11);
+      ctx.lineTo(-0.135, botY - 0.01);
+      ctx.quadraticCurveTo(-0.175, botY + 0.08, -0.20, botY + 0.07);
+      ctx.lineTo(-0.215, botY);
+    }
+    ctx.lineTo(-0.20, (topY + botY) * 0.5);
+    ctx.closePath();
+  };
+  const gRobe = ctx.createLinearGradient(0, topY, 0, botY + 0.13);
+  gRobe.addColorStop(0, shadowHead ? '#586170' : '#c6cbd3');
+  gRobe.addColorStop(0.58, shadowHead ? '#474f5e' : '#a9b0bc');
+  gRobe.addColorStop(0.82, '#626a78');
+  gRobe.addColorStop(1.0, '#363c46'); // wet dark soaked bottom hem!
+  jitterFillStroke(ctx, robePath, gRobe, lw, seed + 60, 0.0035);
+
+  ctx.save();
+  robePath();
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(25,30,40,0.26)';
+  ctx.lineWidth = 0.007;
+  for (const cx of [-0.11, -0.02, 0.07, 0.13]) {
+    ctx.beginPath();
+    ctx.moveTo(cx * 0.75, topY + 0.06);
+    ctx.lineTo(cx * 1.1, botY + 0.12);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 4. Crooked broken neck + Head bent sideways (skipped when lowerOnly so head stays hidden!)
+  if (!lowerOnly) {
+    const neckBaseX = 0, neckBaseY = -1.69;
+    const tilt = neckTilt + jHash(seed, 99) * 0.022;
+    ctx.save();
+    ctx.translate(neckBaseX, neckBaseY);
+    ctx.rotate(tilt);
+
+    const neckPath = () => {
+      ctx.beginPath();
+      ctx.moveTo(-0.036, 0.02);
+      ctx.lineTo(-0.028, -0.15);
+      ctx.lineTo(0.028, -0.15);
+      ctx.lineTo(0.036, 0.02);
+      ctx.closePath();
+    };
+    jitterFillStroke(ctx, neckPath, shadowHead ? '#252b38' : skinDark, 0.012, seed + 70);
+
+    const hx = 0, hy = -0.31, hr = 0.185;
+    const headPath = () => {
+      ctx.beginPath();
+      ctx.ellipse(hx, hy, hr * 0.92, hr * 1.08, 0, 0, TAU);
+    };
+    jitterFillStroke(ctx, headPath, shadowHead ? '#1b212e' : '#d8dde5', lw, seed + 80);
+
+    if (!backView) {
+      // NO EYES. NO NOSE. Only an unnaturally wide grin packed with small tight teeth!
+      const mw = hr * 1.48;
+      const my = hy + 0.046;
+      const openH = 0.074 + mouthOpen * 0.045;
+      const smilePath = () => {
+        ctx.beginPath();
+        ctx.moveTo(hx - mw * 0.5, my - 0.046);
+        ctx.quadraticCurveTo(hx, my + openH * 0.55, hx + mw * 0.5, my - 0.046);
+        ctx.quadraticCurveTo(hx, my + openH * 1.55, hx - mw * 0.5, my - 0.046);
+        ctx.closePath();
+      };
+      jitterFillStroke(ctx, smilePath, '#eef1f6', 0.013, seed + 90, 0.003);
+
+      ctx.save();
+      smilePath();
+      ctx.clip();
+      ctx.strokeStyle = '#16161d';
+      ctx.lineWidth = 0.0065;
+      ctx.beginPath();
+      ctx.moveTo(hx - mw * 0.52, my + openH * 0.42);
+      ctx.quadraticCurveTo(hx, my + openH * 0.98, hx + mw * 0.52, my + openH * 0.42);
+      ctx.stroke();
+      for (let i = -7; i <= 7; i++) {
+        const tx = hx + (i / 7.5) * (mw * 0.48);
+        ctx.beginPath();
+        ctx.moveTo(tx, my - 0.08);
+        ctx.lineTo(tx, my + openH * 1.6);
+        ctx.stroke();
+      }
+      ctx.restore();
+      jitterFillStroke(ctx, smilePath, null, 0.012, seed + 91, 0.0025);
+    }
+
+    // Stringy thin black hair covering half the head (and full dark draped mass if backView!)
+    const downX = Math.sin(tilt) * (upsideDown ? -1 : 1);
+    const downY = Math.cos(tilt) * (upsideDown ? -1 : 1);
+    if (backView) {
+      const capPath = () => {
+        ctx.beginPath();
+        ctx.ellipse(hx, hy - 0.02, hr * 0.96, hr * 1.06, 0, 0, TAU);
+      };
+      jitterFillStroke(ctx, capPath, '#121319', 0.011, seed + 105, 0.003);
+      // Long wet ragged strands hanging straight down past the broken neck
+      for (let i = 0; i < 15; i++) {
+        const u = (i / 14) * 2 - 1;
+        const sx = hx + u * hr * 0.86;
+        const sy = hy + 0.02;
+        const len = 0.24 + (i % 3) * 0.08 + Math.abs(Math.sin(i * 2.1)) * 0.06;
+        const jitt = jHash(seed, 110 + i) * 0.014;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(sx + downX * len * 0.5 + jitt, sy + downY * len * 0.5, sx + downX * len + jitt * 1.2, sy + downY * len);
+        ctx.lineWidth = 0.024 - (i % 2) * 0.006;
+        ctx.strokeStyle = '#0f1016';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      for (let i = 0; i < 11; i++) {
+        const ang = -Math.PI * 0.95 + (i / 10) * Math.PI * 0.78;
+        const sx = hx + Math.cos(ang) * hr * 0.90;
+        const sy = hy + Math.sin(ang) * hr * 1.04;
+        const len = 0.24 + (i % 3) * 0.065;
+        const jitt = jHash(seed, 110 + i) * 0.014;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(
+          sx + downX * len * 0.48 + jitt,
+          sy + downY * len * 0.48,
+          sx + downX * len + jitt * 1.3,
+          sy + downY * len,
+        );
+        ctx.lineWidth = 0.012;
+        ctx.strokeStyle = '#0e0f14';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
   }
   ctx.restore();
 }
