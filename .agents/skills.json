@@ -10,6 +10,12 @@
       "path": ".agents/packs/auto-editor-skills/skills"
     },
     {
+      "path": ".agents/packs/gsap-skills/skills"
+    },
+    {
+      "path": ".agents/packs/hyperframes-skills/skills"
+    },
+    {
       "path": ".agents/packs/awesome-claude-skills",
       "exclude": [
         "document-skills",
