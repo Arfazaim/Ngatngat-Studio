@@ -98,6 +98,19 @@ Karakter `dika` (anak kecil) dipakai seperti karakter lain. Benda: `sandal`, `ka
 ## Desa kedua (`// @set kampung2`)
 Jembatan di z = -4.5, warung kiri dan pos ronda kanan di z = -8.7, alun-alun berberingin (-3.6, -16.5), jalan bercabang ke kebun pisang (kiri) dan kuburan (kanan) di z = -17, musala (3.4, -27.5), sawah z -31..-44. Karakter depan di z 0..2. Desa lama (`kampung`) tetap dipakai episode lama. Contoh: `episodes/_contoh-kampung2/`.
 
+## Mobil
+`mobil.set(x, z, arah, { lampu })` menampilkan MPV abu-abu, `suv.set(...)` SUV putih (desain orisinal, tanpa merek); `arah` 0 menghadap kamera. Untuk jalan, ubah `z` terhadap `t` (roda tidak berputar). Contoh: `episodes/_katalog-mobil/`.
+
+## Kit grafik (`shared/grafik.js`)
+Mati secara bawaan. Panggil di luar `renderAt`, sekali per scene. Contoh: `episodes/_demo-grafik/`.
+- `grafik({ gaya: 'sore' | 'malam' | 'horor', bloom: .7, pbr: true })`: PBR, emissive bloom, color grading. Panggil TERAKHIR, sesudah benda di bawah.
+- `padangRumput({ x, z, lebar, dalam, tinggi, n })`: rumput instancing bergoyang.
+- `genangan(x, z, lebar, dalam)`: pantulan planar.
+- `berkas(x, y, z, { warna, radius, kuat })`: berkas cahaya dari ketinggian y.
+- `lentera(x, y, z, warna)` dan `pancar(mesh)`: benda yang memancar.
+
+Render jauh lebih lama dengan kit ini; pakai untuk adegan penting saja.
+
 ## Set kampung (gaya yang disetujui, 27 Des 2026)
 Untuk episode baru, pakai set ini. Salin `episodes/_contoh-kampung/scene.js`; baris pertamanya `// @set kampung`. Jangan menyalin dunia dari episode 001.
 

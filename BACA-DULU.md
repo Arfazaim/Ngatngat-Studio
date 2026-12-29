@@ -82,3 +82,15 @@ Baru: `episodes/004-yang-tidak-dicari/naskah.md` (±3 menit), `episodes/_demo-ju
 ## Pembaruan kelima belas 29 Des: episode 005 Ronda Kelima
 
 Baru: `episodes/005-ronda-kelima/naskah.md`. Berubah: `hantu.js` (jumpscare pocong), `SKILL.md`. Pasang seluruh isi zip.
+
+## Pembaruan keenam belas 29 Des: mobil keluarga
+
+Baru: fungsi `mobil` di `shared/sets/benda.js`, `episodes/_katalog-mobil/`. Berubah: `SKILL.md`. Pasang seluruh isi zip.
+
+## Pembaruan ketujuh belas 29 Des: SUV dan detail mobil
+
+Berubah: `shared/sets/benda.js` (tambah `suv`, `mobil` jadi abu-abu, spion, gagang, velg), `episodes/_katalog-mobil/`, `SKILL.md`. Pasang seluruh isi zip.
+
+## Pembaruan kedelapan belas 29 Des: kit grafik
+
+Baru: `shared/grafik.js`, `episodes/_demo-grafik/`. Berubah: `shared/engine/build.py`, `SKILL.md`. Pasang seluruh isi zip. Scene lama tidak berubah kecuali memanggil `grafik()`.

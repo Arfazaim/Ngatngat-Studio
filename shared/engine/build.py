@@ -21,7 +21,7 @@ scene = (ep / 'scene.js').read_text(encoding='utf-8')
 first = scene.split('\n', 1)[0]
 baca = lambda f: (repo / 'shared' / f).read_text(encoding='utf-8')
 if first.startswith('// @set '):  # komponen + latar + karakter bersama
-    scene = '\n'.join([baca('komponen.js'), baca('sets/' + first[8:].strip() + '.js'), baca('sets/lokasi.js'), baca('sets/efek.js'), baca('sets/karakter.js'), baca('sets/hantu.js'), baca('sets/komedi.js'), baca('sets/benda.js'), scene])
+    scene = '\n'.join([baca('komponen.js'), baca('sets/' + first[8:].strip() + '.js'), baca('sets/lokasi.js'), baca('sets/efek.js'), baca('sets/karakter.js'), baca('sets/hantu.js'), baca('sets/komedi.js'), baca('sets/benda.js'), baca('grafik.js'), scene])
 elif first.startswith('// @komponen'):  # pustaka komponen saja
     scene = baca('komponen.js') + '\n' + scene
 
@@ -41,6 +41,12 @@ html = '''<!doctype html><meta charset="utf-8"><style>
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { TexturePass } from "three/addons/postprocessing/TexturePass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 await document.fonts.load('600 40px Poppins'); await document.fonts.load('700 40px Poppins');
 const el = (cls, t) => { const d = document.createElement('div'); d.className = cls; d.textContent = t; document.getElementById('ui').appendChild(d); return d; };
 const show = (e, on) => { e.style.display = on ? '' : 'none'; };
