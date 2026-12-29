@@ -24,7 +24,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.ttf': 'font/tt
     if (!fs.existsSync(file)) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }); r.end(fs.readFileSync(file));
   }).listen(0, '127.0.0.1');
-  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
+  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=gl-egl', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('pageerror', e => { console.error(e.message); process.exit(1); });
   await p.goto(`http://127.0.0.1:${srv.address().port}/index.html`);
@@ -35,13 +35,13 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.ttf': 'font/tt
     const done = new Promise((ok, no) => ff.on('close', c => c ? no(new Error('ffmpeg gagal ' + c)) : ok()));
     for (let f = 0; f < N; f++) {
       await p.evaluate(x => window.renderAt(x), f / 30);
-      if (!ff.stdin.write(await p.screenshot({ type: 'jpeg', quality: 93 }))) await new Promise(r => ff.stdin.once('drain', r));
+      if (!ff.stdin.write(await p.screenshot({ type: 'jpeg', quality: 93, timeout: 120000 }))) await new Promise(r => ff.stdin.once('drain', r));
       if (f % 100 === 0) console.log('frame', f, '/', N);
     }
     ff.stdin.end(); await done;
   } else for (const t of times.split(',').map(Number)) {
     await p.evaluate(x => window.renderAt(x), t);
-    await p.screenshot({ path: path.join(out, `t${t}.png`) });
+    await p.screenshot({ path: path.join(out, `t${t}.png`), timeout: 120000 });
   }
   await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

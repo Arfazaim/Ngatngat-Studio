@@ -17,6 +17,14 @@ shutil.copytree(web / 'fonts', out / 'fonts', dirs_exist_ok=True)
 for f in ('lib.js', 'chars.js'):
     shutil.copy(web / f, out / f)
 
+scene = (ep / 'scene.js').read_text(encoding='utf-8')
+first = scene.split('\n', 1)[0]
+baca = lambda f: (repo / 'shared' / f).read_text(encoding='utf-8')
+if first.startswith('// @set '):  # komponen + latar + karakter bersama
+    scene = '\n'.join([baca('komponen.js'), baca('sets/' + first[8:].strip() + '.js'), baca('sets/lokasi.js'), baca('sets/efek.js'), baca('sets/karakter.js'), baca('sets/hantu.js'), baca('sets/komedi.js'), baca('sets/benda.js'), scene])
+elif first.startswith('// @komponen'):  # pustaka komponen saja
+    scene = baca('komponen.js') + '\n' + scene
+
 html = '''<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Poppins;font-weight:600;src:url(fonts/Poppins-Bold.ttf)}
 @font-face{font-family:Poppins;font-weight:700;src:url(fonts/Poppins-Bold.ttf)}
@@ -36,6 +44,6 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 await document.fonts.load('600 40px Poppins'); await document.fonts.load('700 40px Poppins');
 const el = (cls, t) => { const d = document.createElement('div'); d.className = cls; d.textContent = t; document.getElementById('ui').appendChild(d); return d; };
 const show = (e, on) => { e.style.display = on ? '' : 'none'; };
-''' + '\n'.join(tpl[start:end]) + '\n' + (ep / 'scene.js').read_text(encoding='utf-8') + '</script>'
+''' + '\n'.join(tpl[start:end]) + '\n' + scene + '</script>'
 (out / 'index.html').write_text(html, encoding='utf-8')
 print('OK', out / 'index.html')

@@ -59,7 +59,53 @@ python3 episodes/<nama>/audio.py          # -> out/final.mp4
 - Timing subtitle dari jeda suara: `ffmpeg -i vo.mp3 -af silencedetect=n=-35dB:d=0.18 -f null -` (atau Whisper).
 - Setelah render, selalu lihat gambarnya: teks tidak terpotong, wajah tidak tertutup judul/subtitle/properti.
 - Musik Suno (jika ada): campur di bawah suara, sekitar 12%.
-- Dilarang memakai filter `loudnorm` single-pass FFmpeg di `audio.py` (memotong ~3 detik akhir voiceover); gunakan `volumedetect` + gain linear `volume` + `alimiter` + `aresample=44100`.
+
+## Master bersama (supaya konsisten antar episode)
+- Latar + cahaya: `shared/sets/kampung.js`. Semua karakter: `shared/sets/karakter.js`. Episode hanya berisi cerita (`scene.js`).
+- Dilarang menggambar karakter atau figuran baru di `scene.js`, dan dilarang boneka 3D. Figuran baru ditambahkan di `karakter.js` lewat `COSTUME` + `makeChar`.
+- Jangan ubah `shared/` tanpa diminta pemilik. Kalau diubah, render still siang, malam, dan episode contoh.
+- Karakter berdiri di jalan (|x - roadX(z)| < 1.4). Di luar jalan akan tertutup semak.
+- Lokasi yang belum ada (kebun, sawah, dalam rumah) jangan dipaksakan dengan memutar kamera: tanyakan dulu, lalu buat set baru di `shared/sets/`.
+- Sebelum render video, cek satu still per shot: wajah tidak tertutup daun, subtitle, atau properti.
+
+## Pustaka komponen (`shared/komponen.js`)
+Bahan: rumput, tanah, daun, tembok, genteng, air (`teksturAir`), kayu (`bahanKayu`), kain (`bahanKain(warna, 'polos'|'kotak'|'bunga')`). Benda: `rumah`, `pohon`, `pisang`, `pagar`, `jemuran`, rumput/semak lewat `scatter`.
+- Set baru (kebun, sawah) dibuat di `shared/sets/` dengan menyusun komponen ini. Jangan menyalin atau menggambar ulang komponen yang sudah ada.
+- Set yang dipakai lewat `// @set` wajib menyediakan `roadX`, `hidup(t)`, `cahaya(malam)` seperti `kampung.js`.
+- Komponen baru atau perubahan hanya kalau diminta. Setelah mengubah, render `_katalog-komponen` (still 0) dan `_contoh-kampung`.
+
+## Pack hantu (`shared/sets/hantu.js`)
+Gelombang 1: `pocong`, `kuntilanak`, `tuyul`, `genderuwo`. Gelombang 2: `sundelbolong` (dari belakang, tanpa lubang), `wewe`, `susterngesot`, `banaspati`. Pakai `pocong.set(x, y, z, { t })` di antara `mulaiFrame` dan `akhirFrame`; geraknya otomatis dari `t`. Desain sendiri, tanpa darah, tidak meniru film, tidak mengolok-olok pocong. Munculkan bertahap (lihat bagian Horor). Katalog: `episodes/_katalog-hantu/` dan `episodes/_katalog-hantu-2/`. Hantu baru hanya kalau diminta, pakai `makeHantu`.
+
+## Lokasi malam (`shared/sets/lokasi.js`, butuh `// @set kampung`)
+Panggil `lokasi('posronda' | 'kebunpisang' | 'kuburan')` di antara `mulaiFrame` dan `akhirFrame`; tanpa panggilan, tampil desa. Titik tengah (0,0,0), kamera dari +z, contoh `cam.position.set(0, 2.9, 7.6); cam.lookAt(0, 1.2, -2)`. Untuk malam (`malam: true`). Katalog: `episodes/_katalog-lokasi/`.
+
+## Efek horor (`shared/sets/efek.js`)
+Panggil di antara `mulaiFrame` dan `akhirFrame`, sesudah `lokasi()`: `kabutTebal(t, tebal)`, `kedip(t, kuat)` (lampu dan gambar meredup tersendat), `bayangan(k, z)` dengan `k` 0 ke 1 untuk siluet melintas. Pakai hemat: satu efek per momen tegang. Contoh: `episodes/_demo-efek/`.
+
+## Suara horor (`shared/suara.py`)
+Di `audio.py` episode: `sys.path.insert(0, '../../shared'); from suara import *`. Suasana: `dengung angin jangkrik`. Kejadian: `detak ketuk kentongan derit langkah bisik tawa geram lompat api setrum lewat stinger tetes lolong`. Taruh dengan `Mix(DUR).put(detik, bunyi(), gain)`, lalu campur di bawah suara narasi. `stinger` cukup sekali per video. Contoh: `episodes/_demo-efek/audio.py`.
+
+## Jumpscare (`shared/sets/hantu.js`)
+`jumpscare(k, t, 'wewe' | 'pocong')` menampilkan wajah hantu selayar penuh (bawaan Wewe); `k` 0 ke 1 selama sekitar 1 detik, panggil sesudah `lokasi()`. Suara: `jeritan()` di detik yang sama, dan beri hening 1 detik sebelumnya. Maksimal 3 kali per video. Contoh: `episodes/_demo-jumpscare/`.
+
+## Komedi (`shared/sets/komedi.js`)
+`pantatBesar(x, z, k, t)` (k 0 ke 1, di posisi karakter), `const a = hanyut(x, z, t)` lalu karakter diletakkan di `a.x, a.y`, `burungDigidaw.set(x, y, z, { t })` dan `burungKumis`. Suara: `pop`, `arus`. Contoh: `episodes/_demo-komedi/`.
+
+## Benda dan Dika (`shared/sets/benda.js`)
+Karakter `dika` (anak kecil) dipakai seperti karakter lain. Benda: `sandal`, `kapal`, `kapal2`, `pelepah` diletakkan dengan `.set(x, y, z, { t })`. Benda pegangan `hp`, `obor`, `obor2`, `panci`, `senter`: `genggam(obor, x, y, z, tinggiKarakter, sisi, t)` dengan x,y,z = posisi karakter dan sisi 1 kanan / -1 kiri. Tinggi: raka 1.55, sri 1.5, darmo 1.62, dika 1.1. Contoh: `episodes/_katalog-benda/`.
+
+## Desa kedua (`// @set kampung2`)
+Jembatan di z = -4.5, warung kiri dan pos ronda kanan di z = -8.7, alun-alun berberingin (-3.6, -16.5), jalan bercabang ke kebun pisang (kiri) dan kuburan (kanan) di z = -17, musala (3.4, -27.5), sawah z -31..-44. Karakter depan di z 0..2. Desa lama (`kampung`) tetap dipakai episode lama. Contoh: `episodes/_contoh-kampung2/`.
+
+## Set kampung (gaya yang disetujui, 27 Des 2026)
+Untuk episode baru, pakai set ini. Salin `episodes/_contoh-kampung/scene.js`; baris pertamanya `// @set kampung`. Jangan menyalin dunia dari episode 001.
+
+- Isi `shared/sets/kampung.js`: rumah genteng, warung Pak Darmo, jalan tanah, sungai + jembatan, pagar, pohon, bukit, tiang listrik, asap, warga lewat, cahaya sore/malam, dan cahaya di karakter.
+- Tiap frame: `mulaiFrame(t, { malam })` -> `raka.set(x, y, z, opsi)` (juga `sri`, `darmo`, `oyen`; yang tidak di-set tidak tampil) -> atur `cam` -> `akhirFrame()`.
+- Set dirancang untuk kamera yang menghadap ke arah jalan (dari depan). Sudut lain atau close-up: render still dulu, cek tidak ada bagian kosong.
+- Upgrade grafik dilakukan bertahap. Jangan ubah tampilan set tanpa diminta. Kalau mengubah, cek still siang dan malam.
+- Desain kampung dan karakter harus tetap buatan sendiri, jangan meniru kreator lain.
 
 ## Horor
 Hantu digambar sendiri di canvas (bukan drawStick biasa) dengan garis bergetar, muncul bertahap: bagian tubuh dulu, wajah paling akhir. Desain dan naskah serial "Jangan Menyahut": `episodes/jangan-menyahut/`.
