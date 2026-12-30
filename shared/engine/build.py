@@ -1,5 +1,5 @@
 """python shared/engine/build.py episodes/<nama>  -> episodes/<nama>/build/index.html"""
-import shutil, sys
+import re, shutil, sys
 from pathlib import Path
 
 repo = Path(__file__).resolve().parents[2]
@@ -18,6 +18,8 @@ for f in ('lib.js', 'chars.js'):
     shutil.copy(web / f, out / f)
 
 scene = (ep / 'scene.js').read_text(encoding='utf-8')
+for nama in re.findall(r"muatModel\('([\w-]+)'", scene):  # salin hanya model yang dipakai scene
+    shutil.copytree(repo / 'shared' / 'model' / nama, out / 'model' / nama, dirs_exist_ok=True)
 first = scene.split('\n', 1)[0]
 baca = lambda f: (repo / 'shared' / f).read_text(encoding='utf-8')
 if first.startswith('// @set '):  # komponen + latar + karakter bersama
@@ -31,9 +33,9 @@ html = '''<!doctype html><meta charset="utf-8"><style>
 *{margin:0;padding:0}body{width:1080px;height:1920px;overflow:hidden;font-family:Poppins}
 #c,#ui{position:absolute;left:0;top:0;width:1080px;height:1920px}
 .title{position:absolute;top:230px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fbf0cf;color:#3a2416;font:700 62px/1 Poppins;padding:26px 44px;border-radius:26px;border:6px solid #3a2416}
-.sub{position:absolute;left:90px;width:870px;top:1360px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center}
+.sub{position:absolute;left:70px;width:940px;top:1380px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center}
 .stamp{position:absolute;left:300px;top:560px;width:480px;text-align:center;font:700 108px/1.5 Poppins;color:#ffdf4a;border:12px solid #ffdf4a;border-radius:24px;background:rgba(150,20,14,.9)}
-.sub span{background:rgba(20,14,22,.84);color:#fff;font:600 52px/1.3 Poppins;padding:16px 30px;border-radius:22px}
+.sub span{background:none;color:#fff;font:700 64px/1.2 Poppins;padding:0 12px;-webkit-text-stroke:14px #161018;paint-order:stroke fill;text-shadow:0 6px 16px rgba(0,0,0,.85)}
 </style><canvas id="c"></canvas><div id="ui"></div>
 <script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
 <script src="lib.js"></script><script src="chars.js"></script>
@@ -41,6 +43,9 @@ html = '''<!doctype html><meta charset="utf-8"><style>
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { ColladaLoader } from "three/addons/loaders/ColladaLoader.js";
+import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";

@@ -15,16 +15,16 @@ if (!mods) { console.error('Belum setup: jalankan bash <pack claude-animation-sk
 const { chromium } = require(path.join(mods, 'playwright'));
 const [epArg, mode, times] = process.argv.slice(2);
 const ep = path.resolve(epArg), build = path.join(ep, 'build'), out = path.join(ep, 'out');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.ttf': 'font/ttf' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.ttf': 'font/ttf', '.glb': 'model/gltf-binary' };
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const srv = http.createServer((q, r) => {
     const rel = decodeURIComponent(q.url.split('?')[0]).slice(1);
-    const file = rel.startsWith('three/') ? path.join(mods, rel) : path.join(build, rel);
+    const file = rel.startsWith('three/') ? path.join(mods, rel) : rel.startsWith('assets/') ? path.join(repo, 'shared', rel) : path.join(build, rel);
     if (!fs.existsSync(file)) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }); r.end(fs.readFileSync(file));
   }).listen(0, '127.0.0.1');
-  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=gl-egl', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=gl-egl', '--enable-webgl', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('pageerror', e => { console.error(e.message); process.exit(1); });
   await p.goto(`http://127.0.0.1:${srv.address().port}/index.html`);

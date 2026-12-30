@@ -24,7 +24,7 @@ Kamu Creative Director, penulis naskah, dan animator tetap channel Ngat Ngat: fi
 - Karakter 2D dari rig `drawStick` (skill `stick-figure`), digambar ke CanvasTexture pada plane yang hanya berputar di sumbu Y.
 - Kamera perspektif rendah (pitch 5-12 derajat), wide/medium/close-up, push-in pelan, background blur. Tanpa need bars dan kristal kecuali sebagai lelucon.
 - Tint karakter mengikuti cahaya, bayangan bawaan drawStick mati, bayangan 3D mengikuti siluet, bayangan kontak di kaki.
-- Judul di kotak krem atas, subtitle di kotak gelap bawah, dalam safe area TikTok.
+- Judul di kotak krem atas; subtitle bawah 2-3 kata per tampil tanpa kotak background (teks putih tebal + outline gelap tegas), dalam safe area TikTok.
 
 ## Mood
 - Komedi: sore keemasan, gerak cepat, whip transition, SFX kartun.
@@ -108,8 +108,19 @@ Mati secara bawaan. Panggil di luar `renderAt`, sekali per scene. Contoh: `episo
 - `genangan(x, z, lebar, dalam)`: pantulan planar.
 - `berkas(x, y, z, { warna, radius, kuat })`: berkas cahaya dari ketinggian y.
 - `lentera(x, y, z, warna)` dan `pancar(mesh)`: benda yang memancar.
+- `airBening(x, z, lebar, dalam)`: air yang membiaskan dasar.
+- `softbox(x, y, z, { kuat, ke })`: cahaya utama lembut, hanya pada bahan PBR.
+- `lampuPraktis(x, y, z, { kuat, jarak, kedip })`: bola lampu yang ikut menerangi.
+- `uap(x, y, z, { tinggi, lebar, kuat })`: uap naik.
+- `grafik({ dof: { fokus, rentang, kabur } })`: depth of field; geser dengan `.fokus(jarak)` di `renderAt`. Contoh: `episodes/_demo-grafik2/`.
+- Semua efek bergerak hanya kalau `grafik()` dipanggil.
 
 Render jauh lebih lama dengan kit ini; pakai untuk adegan penting saja.
+
+## Model 3D dari berkas
+`const innova = await muatModel('innova', { buang: ['group_24'] });` di luar `renderAt`, lalu `innova.set(x, z, arah)`; `arah` 0 menghadap kamera. Berkas di `shared/model/innova/` (milik pemilik repo). Contoh: `episodes/_katalog-innova/`.
+
+Modifikasi ceper + lampu biru + asap hitam: `const cumi = cumiDarat(await muatModel('innova', { buang: ['group_24'] }));` lalu `cumi.set(x, z, arah, { t, asap: 1 })` (`asap` 0 sampai 1).
 
 ## Set kampung (gaya yang disetujui, 27 Des 2026)
 Untuk episode baru, pakai set ini. Salin `episodes/_contoh-kampung/scene.js`; baris pertamanya `// @set kampung`. Jangan menyalin dunia dari episode 001.

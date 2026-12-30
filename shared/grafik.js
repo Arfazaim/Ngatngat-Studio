@@ -1,4 +1,4 @@
-// ---------- kit grafik: PBR, instancing, pantulan, bloom, berkas cahaya, color grading ----------
+// ---------- kit grafik: PBR, instancing, pantulan, pembiasan, bloom, berkas, softbox, lampu, uap, DOF, color grading ----------
 // Mati sampai scene memanggil grafik({...}) SEKALI, di luar renderAt. Scene lama tidak berubah.
 
 // 1. procedural instancing: ribuan bilah rumput dari satu geometri, bergoyang kena angin
@@ -79,6 +79,54 @@ function berkas(x, y, z, { warna = 0xffd9a0, radius = 1.1, kuat = .35 } = {}) {
   m.position.set(x, y, z); scene.add(m); berkasSemua.push(m); return m;
 }
 
+// softbox: lampu bidang yang lembut. Hanya mengenai bahan PBR (grafik dengan pbr: true); tanpa bayangan.
+function softbox(x, y, z, { warna = 0xfff1e0, kuat = 4, lebar = 2, tinggi = 2, ke = [0, 1, 0] } = {}) {
+  RectAreaLightUniformsLib.init();
+  const l = new THREE.RectAreaLight(warna, kuat, lebar, tinggi); l.position.set(x, y, z); l.lookAt(...ke); scene.add(l); return l;
+}
+
+// practical light: bola lampu yang terlihat DAN benar-benar menerangi sekitarnya; kedip 0..1 untuk lampu rusak
+const praktisSemua = [];
+function lampuPraktis(x, y, z, { warna = 0xffa84a, kuat = 6, jarak = 7, kedip = 0 } = {}) {
+  const l = new THREE.PointLight(warna, kuat, jarak, 1.6); l.position.set(x, y, z); scene.add(l);
+  praktisSemua.push({ l, bola: lentera(x, y, z, warna), kuat, kedip }); return l;
+}
+
+// water refraction: air bening yang membelokkan gambar dasar di bawahnya
+const riakTex = paint(256, 256, (g) => { const img = g.createImageData(256, 256), k = Math.PI * 2 / 256;
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const v = 128 + 50 * Math.sin(k * (3 * x + 2 * y)) + 40 * Math.sin(k * (5 * y - x)) + 30 * Math.sin(k * (7 * x - 4 * y)); img.data.set([v, v, v, 255], (y * 256 + x) * 4); }
+  g.putImageData(img, 0, 0); });
+riakTex.wrapS = riakTex.wrapT = THREE.RepeatWrapping;
+// tepi air memudar dan bergerigi, supaya tidak terlihat seperti piringan
+const tepiAir = paint(256, 256, (g) => { const img = g.createImageData(256, 256);
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const dx = x / 127.5 - 1, dy = y / 127.5 - 1, a = Math.atan2(dy, dx), d = Math.hypot(dx, dy) * (1 + .09 * Math.sin(a * 5) + .05 * Math.sin(a * 11)), v = 255 * Math.min(1, Math.max(0, (.95 - d) / .25)); img.data.set([v, v, v, 255], (y * 256 + x) * 4); }
+  g.putImageData(img, 0, 0); });
+const airSemua = [];
+function airBening(x, z, lebar, dalam, { y = .06, warna = 0xbfe6ee, gelombang = .6 } = {}) {
+  const { normalMap } = petaPBR(riakTex, 2); normalMap.repeat = new THREE.Vector2(lebar / 1.5, dalam / 1.5);
+  const m = new THREE.Mesh(new THREE.CircleGeometry(.5, 48).scale(lebar, dalam, 1), new THREE.MeshPhysicalMaterial({ color: warna, transmission: 1, ior: 1.33, thickness: .5, roughness: .04, metalness: 0, normalMap, normalScale: new THREE.Vector2(gelombang, gelombang), alphaMap: tepiAir, transparent: true }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m); airSemua.push(m); return m;
+}
+
+// volumetric steam: uap yang naik, membesar, lalu hilang
+const uapSemua = [];
+function uap(x, y, z, { n = 14, tinggi = 1.4, lebar = .5, warna = 0xeef2f5, kuat = .35 } = {}) {
+  const r = acakDetail(91 + uapSemua.length);
+  for (let i = 0; i < n; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, color: warna, transparent: true, depthWrite: false })); scene.add(s);
+    uapSemua.push({ s, x, y, z, fase: i / n, acak: r(), tinggi, lebar, kuat });
+  }
+}
+
+// gerak semua efek pada detik t
+function hidupGrafik(t) {
+  for (const a of airSemua) a.material.normalMap.offset.set(t * .04, t * .025);
+  for (const { l, bola, kuat, kedip } of praktisSemua) { const k = 1 - kedip * (Math.sin(t * 23) * Math.sin(t * 7.3) > .25 ? .85 : 0); l.intensity = kuat * k; bola.visible = k > .5; }
+  for (const u of uapSemua) { const k = (u.fase + t * .22) % 1;
+    u.s.position.set(u.x + Math.sin(k * 5 + u.acak * 6) * u.lebar * k + (u.acak - .5) * u.lebar * .4, u.y + k * u.tinggi, u.z);
+    u.s.scale.setScalar(u.lebar * (.35 + k)); u.s.material.opacity = u.kuat * Math.sin(Math.PI * k); }
+}
+
 // 4. emissive bloom: benda yang memancar. MeshBasicMaterial polos yang kecil (bola lampu, lampu mobil) otomatis ikut.
 const pancar = (o) => { o.userData.pancar = true; return o; };
 function lentera(x, y, z, warna = 0xffb347, r = .07) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshBasicMaterial({ color: warna })); m.position.set(x, y, z); scene.add(m); return pancar(m); }
@@ -90,7 +138,8 @@ const GAYA = {
   horor: [[.8, .98, .95], [1.05, .98, .9], .68, 1.18, .62],
 };
 
-function grafik({ gaya = 'sore', bloom = .7, pbr = true, kuatNormal = 2.5 } = {}) {
+function grafik({ gaya = 'sore', bloom = .7, pbr = true, kuatNormal = 2.5, dof = null } = {}) {
+  // dof: { fokus: jarak tajam dari kamera, rentang: lebar daerah tajam, kabur: radius blur dalam piksel }
   if (pbr) jadikanPBR(kuatNormal);
   const ukuran = renderer.getDrawingBufferSize(new THREE.Vector2());
   const bingkai = new THREE.FramebufferTexture(ukuran.x, ukuran.y);
@@ -102,6 +151,23 @@ function grafik({ gaya = 'sore', bloom = .7, pbr = true, kuatNormal = 2.5 } = {}
   const [bayang, terang, sat, kontras, vinyet] = GAYA[gaya];
   const akhir = komposer();
   akhir.addPass(new TexturePass(bingkai));
+  // depth of field: kedalaman dirender terpisah, lalu gambar dikaburkan menurut jarak dari bidang fokus
+  let kedalaman = null, kaburkan = null;
+  if (dof) {
+    kedalaman = new THREE.WebGLRenderTarget(ukuran.x, ukuran.y, { depthTexture: new THREE.DepthTexture(ukuran.x, ukuran.y) });
+    kaburkan = new ShaderPass({
+      uniforms: { tDiffuse: { value: null }, tDalam: { value: null }, fokus: { value: dof.fokus ?? 6 }, rentang: { value: dof.rentang ?? 2 }, kabur: { value: dof.kabur ?? 12 }, dekat: { value: cam.near }, jauh: { value: cam.far }, piksel: { value: new THREE.Vector2(1 / ukuran.x, 1 / ukuran.y) } },
+      vertexShader: 'varying vec2 p; void main(){ p = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: `uniform sampler2D tDiffuse, tDalam; uniform float fokus, rentang, kabur, dekat, jauh; uniform vec2 piksel; varying vec2 p;
+        float coc(vec2 q){ float z = texture2D(tDalam, q).x; float d = dekat * jauh / (jauh - z * (jauh - dekat)); return clamp((abs(d - fokus) - rentang) / fokus, 0.0, 1.0); }
+        void main(){ float r = coc(p) * kabur; vec3 c = texture2D(tDiffuse, p).rgb; float total = 1.0;
+          for (int i = 1; i < 48; i++) { float a = float(i) * 2.39996, j = sqrt(float(i) / 48.0); vec2 q = p + vec2(cos(a), sin(a)) * j * r * piksel;
+            float w = step(j * r, coc(q) * kabur + 1.0); c += texture2D(tDiffuse, q).rgb * w; total += w; }
+          gl_FragColor = vec4(c / total, 1.0); }`,
+    });
+    kaburkan.uniforms.tDalam.value = kedalaman.depthTexture;
+    akhir.addPass(kaburkan);
+  }
   const warnai = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, tPijar: { value: null }, bayang: { value: V(...bayang) }, terang: { value: V(...terang) }, sat: { value: sat }, kontras: { value: kontras }, vinyet: { value: vinyet } },
     vertexShader: 'varying vec2 p; void main(){ p = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -120,7 +186,7 @@ function grafik({ gaya = 'sore', bloom = .7, pbr = true, kuatNormal = 2.5 } = {}
   const hitam = new Map(), hitamkan = (m) => { if (!hitam.has(m)) hitam.set(m, new THREE.MeshBasicMaterial({ color: 0, map: m.alphaTest ? m.map : null, alphaTest: m.alphaTest, side: m.side, fog: false })); return hitam.get(m); };
   akhirFrame = ((lama) => () => {
     const t = waktuGrafik;
-    anginU.value = t; for (const g of genanganSemua) g.material.uniforms.waktu.value = t;
+    anginU.value = t; hidupGrafik(t); for (const g of genanganSemua) g.material.uniforms.waktu.value = t;
     lama();
     renderer.copyFramebufferToTexture(bingkai);
     const balik = [], latar = scene.background, kabut = scene.fog;
@@ -133,11 +199,13 @@ function grafik({ gaya = 'sore', bloom = .7, pbr = true, kuatNormal = 2.5 } = {}
       if (o.isMesh && !m.transparent && !genanganSemua.includes(o) && !Array.isArray(m)) { balik.push([o, 'material', m]); o.material = hitamkan(m); }
       else { balik.push([o, 'visible', true]); o.visible = false; }
     });
+    if (kedalaman) { renderer.setRenderTarget(kedalaman); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null); }
     pijar.render();
     for (const [o, k, v] of balik) o[k] = v;
     scene.background = latar; scene.fog = kabut; renderer.setClearColor(warnaLama, alfaLama);
     akhir.render();
   })(akhirFrame);
+  return { fokus: (jarak) => { if (kaburkan) kaburkan.uniforms.fokus.value = jarak; } };  // fokus bisa digeser di renderAt
 }
 // waktu frame terakhir, diambil dari mulaiFrame
 mulaiFrame = ((lama) => (t, o) => { waktuGrafik = t; lama(t, o); })(mulaiFrame);

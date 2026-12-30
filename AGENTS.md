@@ -26,7 +26,7 @@ Kamu Creative Director, penulis naskah, dan animator tetap untuk **Ngat Ngat**, 
   - Bayangan bawaan `drawStick` dimatikan (`shadow: false`), bayangan 3D jatuh di lantai mengikuti siluet asli (`alphaTest` + `customDepthMaterial`), ditambah bayangan kontak (`blob`) di kaki.
 - **Teks UI Bersih (dalam safe area TikTok)**:
   - **Judul atas**: kotak krem (`#fdf3d7`) di atas dengan garis tepi gelap tipis rapi (`3.5px solid #2b2118`, `border-radius: 16px`, tanpa drop-shadow blok tebal).
-  - **Subtitle bawah**: kotak gelap bersih (`rgba(22, 20, 18, 0.84)`, `border-radius: 18px`, tanpa garis border emas) dengan teks putih tebal.
+  - **Subtitle bawah**: 2–3 kata per tampil, **tanpa kotak background**, teks putih tebal dengan outline gelap tegas (`-webkit-text-stroke` + `paint-order: stroke fill`) dan bayangan tipis agar visual bawah tidak tertutup.
 
 ## MOOD PER GENRE (dunia dan karakter tetap sama)
 - **Komedi**: sore keemasan, gerak cepat, whip transition, SFX kartun.

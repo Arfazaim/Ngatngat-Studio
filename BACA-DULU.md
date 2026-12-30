@@ -94,3 +94,16 @@ Berubah: `shared/sets/benda.js` (tambah `suv`, `mobil` jadi abu-abu, spion, gaga
 ## Pembaruan kedelapan belas 29 Des: kit grafik
 
 Baru: `shared/grafik.js`, `episodes/_demo-grafik/`. Berubah: `shared/engine/build.py`, `SKILL.md`. Pasang seluruh isi zip. Scene lama tidak berubah kecuali memanggil `grafik()`.
+
+## Pembaruan kesembilan belas 30 Des: kit grafik 2
+
+Baru: `airBening`, `softbox`, `lampuPraktis`, `uap`, depth of field, `episodes/_demo-grafik2/`. Berubah: `grafik.js`, `build.py`, `SKILL.md`. Pasang seluruh isi zip.
+
+## Pembaruan kedua puluh 30 Des: model Innova dari berkas kamu
+
+Baru: `shared/model/innova/`, `muatModel()`, `episodes/_katalog-innova/`. Berubah: `benda.js`, `build.py`, `SKILL.md`. Pasang seluruh isi zip.
+Berkas model tidak mencantumkan pembuat atau lisensi; pastikan kamu boleh memakainya sebelum diunggah.
+
+## Pembaruan kedua puluh satu 30 Des: modifikasi cumi darat
+
+Baru: `cumiDarat()` di `benda.js`. Berubah: `episodes/_katalog-innova/`, `SKILL.md`. Pasang seluruh isi zip.
