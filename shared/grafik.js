@@ -140,6 +140,7 @@ const GAYA = {
 
 function grafik({ gaya = 'sore', bloom = .7, pbr = true, kuatNormal = 2.5, dof = null } = {}) {
   // dof: { fokus: jarak tajam dari kamera, rentang: lebar daerah tajam, kabur: radius blur dalam piksel }
+  teksturkan();
   if (pbr) jadikanPBR(kuatNormal);
   const ukuran = renderer.getDrawingBufferSize(new THREE.Vector2());
   const bingkai = new THREE.FramebufferTexture(ukuran.x, ukuran.y);
@@ -208,4 +209,4 @@ function grafik({ gaya = 'sore', bloom = .7, pbr = true, kuatNormal = 2.5, dof =
   return { fokus: (jarak) => { if (kaburkan) kaburkan.uniforms.fokus.value = jarak; } };  // fokus bisa digeser di renderAt
 }
 // waktu frame terakhir, diambil dari mulaiFrame
-mulaiFrame = ((lama) => (t, o) => { waktuGrafik = t; lama(t, o); })(mulaiFrame);
+mulaiFrame = ((lama) => (t, o) => { waktuGrafik = t; teksturkan(); lama(t, o); })(mulaiFrame);

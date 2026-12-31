@@ -115,7 +115,33 @@ Mati secara bawaan. Panggil di luar `renderAt`, sekali per scene. Contoh: `episo
 - `grafik({ dof: { fokus, rentang, kabur } })`: depth of field; geser dengan `.fokus(jarak)` di `renderAt`. Contoh: `episodes/_demo-grafik2/`.
 - Semua efek bergerak hanya kalau `grafik()` dipanggil.
 
-Render jauh lebih lama dengan kit ini; pakai untuk adegan penting saja.
+**WAJIB untuk setiap video baru (permintaan pemilik, 1 Jan 2027):** pasang semua teknik di tabel "Teknik grafik" pada `scene.js` (episode lama tidak diubah).
+- Scene memakai `// @set`. Di luar `renderAt`: `padangRumput`, `genangan`, `airBening`, `softbox`, `lampuPraktis`, `uap`, `berkas`, `lentera`, lalu TERAKHIR `grafik({ gaya, bloom: .7, pbr: true, dof })`.
+- `gaya` mengikuti mood (`sore`, `malam`, `horor`). Geser fokus dengan `.fokus()` di `renderAt`.
+- Tempatkan secara masuk akal: genangan/air di tanah, uap dari makanan atau minuman, berkas dari lampu. Tidak boleh menutupi wajah atau subtitle.
+- Di still tahap 2, cek setiap efek terlihat dan gambar tidak terlalu silau. Render memang jauh lebih lama.
+
+## Teknik grafik (cek sebelum render)
+| # | Teknik | Pakai | Berkas |
+|---|---|---|---|
+| 01 | Procedural noise | `mottle`, `vnoise`, `speck`, `acakDetail` di dalam `paint` | `komponen.js` |
+| 02 | Softbox key light | `softbox()`, hanya terlihat dengan `pbr: true` | `grafik.js` |
+| 03 | Bump mapping | `relief(tex, k)`; dengan `pbr: true` diganti normal map otomatis | `komponen.js`, `grafik.js` |
+| 04 | Instance scattering | `scatter()`, `rimbunDaun()`, `padangRumput()` | `komponen.js`, `grafik.js` |
+| 05 | Roughness variation | otomatis dari `grafik({ pbr: true })` | `grafik.js` |
+| 06 | Water refraction | `airBening()` | `grafik.js` |
+| 07 | Practical lights | `lampuPraktis()` | `grafik.js` |
+| 08 | Volumetric steam | `uap()` | `grafik.js` |
+| 09 | Depth of field | `grafik({ dof })` | `grafik.js` |
+| 10 | Bloom + color grade | `grafik({ gaya, bloom })`, `pancar()` | `grafik.js` |
+| 11 | Procedural instancing | `padangRumput({ x, z, lebar, dalam, tinggi, n })` | `grafik.js` |
+| 12 | PBR textures (normal + roughness) | `grafik({ pbr: true, kuatNormal })` | `grafik.js` |
+| 13 | Planar reflection | `genangan(x, z, lebar, dalam)` | `grafik.js` |
+| 14 | Emissive bloom | `lentera()`, `pancar(mesh)`, `grafik({ bloom })` | `grafik.js` |
+| 15 | Volumetric light | `berkas(x, y, z, { warna, radius, kuat })` | `grafik.js` |
+| 16 | Color grading | `grafik({ gaya: 'sore' \| 'malam' \| 'horor' })` | `grafik.js` |
+
+- Objek baru sebaiknya punya tekstur sendiri (`map`). Bahan `matte` polos yang tidak transparan otomatis diberi butiran dan bump oleh `teksturkan()` (hanya scene `// @set`). `gloss` dan `MeshBasicMaterial` tidak ikut.
 
 ## Model 3D dari berkas
 `const innova = await muatModel('innova', { buang: ['group_24'] });` di luar `renderAt`, lalu `innova.set(x, z, arah)`; `arah` 0 menghadap kamera. Berkas di `shared/model/innova/` (milik pemilik repo). Contoh: `episodes/_katalog-innova/`.

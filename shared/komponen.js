@@ -45,6 +45,14 @@ function detailDaun(tex) {
 detailRumput(rumputTex); detailTanah(tanahTex); detailDaun(daunTex);
 // relief: peta warna dipakai juga sebagai bump
 const relief = (tex, k, extra = {}) => new THREE.MeshLambertMaterial({ map: tex, bumpMap: tex, bumpScale: k, ...extra });
+// butiran netral untuk bahan polos: warna asli tetap, hanya dapat serat dan relief
+const butirTex = paint(256, 256, (g) => { g.fillStyle = '#f2f2f2'; g.fillRect(0, 0, 256, 256); const r = acakDetail(61);
+  for (let i = 0; i < 2600; i++) oval(g, r() * 256, r() * 256, 1 + r() * 4, 1 + r() * 2, r() * 3.14, r() < .5 ? 'rgba(90,90,90,.18)' : 'rgba(255,255,255,.35)'); }, { repeat: [2, 2] });
+function teksturkan() {
+  scene.traverse((o) => { const m = o.material;
+    if (!o.isMesh || !m?.isMeshLambertMaterial || m.map || m.transparent) return;
+    m.map = m.bumpMap = butirTex; m.bumpScale = 1; m.needsUpdate = true; });
+}
 // benda berulang: satu InstancedMesh, posisi/ukuran/warna acak
 const dummy = new THREE.Object3D();
 function scatter(geo, mat, n, place, cols) {
