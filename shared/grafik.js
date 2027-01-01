@@ -7,7 +7,7 @@ let waktuGrafik = 0;
 function padangRumput({ n = 4000, x = 0, z = 0, lebar = 4, dalam = 8, tinggi = .22, benih = 71 } = {}) {
   const r = acakDetail(benih), geo = new THREE.PlaneGeometry(.035, 1, 1, 3).translate(0, .5, 0), p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) * (1 - p.getY(i) * .9));  // ujung runcing
-  const mat = new THREE.MeshStandardMaterial({ roughness: .85, side: THREE.DoubleSide });
+  const mat = new THREE.MeshStandardMaterial({ map: bilahTex, roughness: .85, side: THREE.DoubleSide });
   mat.onBeforeCompile = (s) => { s.uniforms.angin = anginU; s.vertexShader = 'uniform float angin;\n' + s.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\n transformed.x += sin(angin * 2.2 + instanceMatrix[3].x * 2.0 + instanceMatrix[3].z * 1.3) * .16 * position.y * position.y;'); };
   const m = new THREE.InstancedMesh(geo, mat, n), d = new THREE.Object3D(), c = new THREE.Color();
@@ -102,7 +102,7 @@ const tepiAir = paint(256, 256, (g) => { const img = g.createImageData(256, 256)
   for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const dx = x / 127.5 - 1, dy = y / 127.5 - 1, a = Math.atan2(dy, dx), d = Math.hypot(dx, dy) * (1 + .09 * Math.sin(a * 5) + .05 * Math.sin(a * 11)), v = 255 * Math.min(1, Math.max(0, (.95 - d) / .25)); img.data.set([v, v, v, 255], (y * 256 + x) * 4); }
   g.putImageData(img, 0, 0); });
 const airSemua = [];
-function airBening(x, z, lebar, dalam, { y = .06, warna = 0xbfe6ee, gelombang = .6 } = {}) {
+function airBening(x, z, lebar, dalam, { y = .06, warna = 0x7fd0e6, gelombang = .45 } = {}) {
   const { normalMap } = petaPBR(riakTex, 2); normalMap.repeat = new THREE.Vector2(lebar / 1.5, dalam / 1.5);
   const m = new THREE.Mesh(new THREE.CircleGeometry(.5, 48).scale(lebar, dalam, 1), new THREE.MeshPhysicalMaterial({ color: warna, transmission: 1, ior: 1.33, thickness: .5, roughness: .04, metalness: 0, normalMap, normalScale: new THREE.Vector2(gelombang, gelombang), alphaMap: tepiAir, transparent: true }));
   m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m); airSemua.push(m); return m;
@@ -136,6 +136,7 @@ const GAYA = {
   sore:  [[1.0, .97, 1.04], [1.07, 1.01, .93], 1.12, 1.06, .28],
   malam: [[.86, .95, 1.18], [.95, 1.0, 1.08], .9, 1.1, .45],
   horor: [[.8, .98, .95], [1.05, .98, .9], .68, 1.18, .62],
+  warung: [[.8, 1.01, 1.08], [1.13, 1.0, .83], 1.18, 1.12, .55],  // bayangan teal, sorotan oranye
 };
 
 function grafik({ gaya = 'sore', bloom = .7, pbr = true, kuatNormal = 2.5, dof = null } = {}) {

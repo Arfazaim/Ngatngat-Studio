@@ -143,6 +143,19 @@ Mati secara bawaan. Panggil di luar `renderAt`, sekali per scene. Contoh: `episo
 
 - Objek baru sebaiknya punya tekstur sendiri (`map`). Bahan `matte` polos yang tidak transparan otomatis diberi butiran dan bump oleh `teksturkan()` (hanya scene `// @set`). `gloss` dan `MeshBasicMaterial` tidak ikut.
 
+## Gaya acuan (disetujui pemilik, 1 Jan 2027)
+- Adegan warung dan sore: `grafik({ gaya: 'warung' })` (bayangan teal, sorotan oranye).
+- Wajah karakter harus tetap terang dan terbaca di malam hari.
+- Siang: beri kabut tipis di kejauhan untuk kedalaman. Momen tegang: padamkan lampu bertahap.
+- Irama potongan: komedi 1,5-2 detik per shot, horor 3-4 detik.
+- Latar harus detail: rumah, pohon, properti kecil, dan tekstur aus di depan, tengah, dan belakang frame. Desain dan merek tetap buatan sendiri.
+
+## Lokasi kaya detail (`shared/sets/detail.js`, butuh `// @set kampung` atau `kampung2`)
+Panggil `lokasi('warungdekat' | 'desaramai')` di antara `mulaiFrame` dan `akhirFrame`. Katalog: `episodes/_katalog-detail/` (still 1, 3, 5).
+- `warungdekat`: karakter di z 0..0.5, kamera `position.set(0, 2, 5)`, `lookAt(0, 1.35, -1.6)`. Cocok dengan `gaya: 'warung'`.
+- `desaramai`: kamera tinggi `position.set(0, 4.2, 8.2)`, `lookAt(0, .6, -6)`; karakter di jalan (|x| < 1.1).
+- Efek yang ditempel pada posisi desa (genangan, uap, berkas, lampu) tidak ikut pindah: letakkan ulang sesuai lokasi.
+
 ## Model 3D dari berkas
 `const innova = await muatModel('innova', { buang: ['group_24'] });` di luar `renderAt`, lalu `innova.set(x, z, arah)`; `arah` 0 menghadap kamera. Berkas di `shared/model/innova/` (milik pemilik repo). Contoh: `episodes/_katalog-innova/`.
 

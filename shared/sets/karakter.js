@@ -90,7 +90,7 @@ function sinari(cv, n, tepi) {
   bg2.globalCompositeOperation = 'destination-out'; bg2.drawImage(cv, 8, 4);
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop';
   const G = g.createLinearGradient(w * .25, 0, w * .75, h * .25);
-  (n ? [[0, tepi ? 'rgba(150,200,255,.3)' : 'rgba(255,165,75,.38)'], [.45, 'rgba(90,100,170,.08)'], [1, 'rgba(25,32,85,.4)']] : [[0, 'rgba(255,205,120,.22)'], [.5, 'rgba(255,200,120,.02)'], [1, 'rgba(95,60,80,.2)']]).forEach(([o, c]) => G.addColorStop(o, c));
+  (n ? [[0, tepi ? 'rgba(150,200,255,.3)' : 'rgba(255,165,75,.38)'], [.45, 'rgba(90,100,170,.08)'], [1, 'rgba(25,32,85,.24)']] : [[0, 'rgba(255,205,120,.22)'], [.5, 'rgba(255,200,120,.02)'], [1, 'rgba(95,60,80,.2)']]).forEach(([o, c]) => G.addColorStop(o, c));
   g.fillStyle = G; g.fillRect(0, 0, w, h);
   const B = g.createLinearGradient(0, h * .7, 0, h); B.addColorStop(0, 'rgba(120,70,30,0)'); B.addColorStop(1, n ? 'rgba(40,20,40,.35)' : 'rgba(190,110,40,.35)'); g.fillStyle = B; g.fillRect(0, 0, w, h); // pantulan tanah
   g.filter = 'blur(2px)'; g.globalAlpha = .75; g.drawImage(bantu, 0, 0); g.restore();
@@ -109,7 +109,7 @@ function mulaiFrame(t, { malam = false } = {}) {
 function akhirFrame() {
   for (const c of kotor) {
     if (c === oyen) { const g = oyenCv.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, oyenCv.width, oyenCv.height); g.drawImage(oyenAsli, 0, 0); g.restore(); }
-    sinari(c.mesh.material.map.image, malamKini, c.tepi); c.sesudah?.(); c.mesh.material.map.needsUpdate = true; c.mesh.material.color.set(malamKini ? 0xc9cdea : 0xffffff);
+    sinari(c.mesh.material.map.image, malamKini, c.tepi); c.sesudah?.(); c.mesh.material.map.needsUpdate = true; c.mesh.material.color.set(malamKini ? 0xe6e8f7 : 0xffffff);
   }
   renderer.render(scene, cam);
 }

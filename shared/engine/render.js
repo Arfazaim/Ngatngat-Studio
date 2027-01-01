@@ -31,11 +31,11 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.ttf': 'font/tt
   await p.waitForFunction('window.ready', null, { timeout: 120000 });
   if (mode === 'video') {
     const N = Math.round(await p.evaluate('window.DUR') * 30);
-    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-crf', '21', '-pix_fmt', 'yuv420p', path.join(out, 'silent.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', path.join(out, 'silent.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
     const done = new Promise((ok, no) => ff.on('close', c => c ? no(new Error('ffmpeg gagal ' + c)) : ok()));
     for (let f = 0; f < N; f++) {
       await p.evaluate(x => window.renderAt(x), f / 30);
-      if (!ff.stdin.write(await p.screenshot({ type: 'jpeg', quality: 93, timeout: 120000 }))) await new Promise(r => ff.stdin.once('drain', r));
+      if (!ff.stdin.write(await p.screenshot({ type: 'png', timeout: 120000 }))) await new Promise(r => ff.stdin.once('drain', r));
       if (f % 100 === 0) console.log('frame', f, '/', N);
     }
     ff.stdin.end(); await done;

@@ -45,13 +45,27 @@ function detailDaun(tex) {
 detailRumput(rumputTex); detailTanah(tanahTex); detailDaun(daunTex);
 // relief: peta warna dipakai juga sebagai bump
 const relief = (tex, k, extra = {}) => new THREE.MeshLambertMaterial({ map: tex, bumpMap: tex, bumpScale: k, ...extra });
+// ---------- serat rumput, kulit batang, urat daun ----------
+const bilahTex = paint(64, 256, (g) => { const G = g.createLinearGradient(0, 256, 0, 0); G.addColorStop(0, '#8f9a80'); G.addColorStop(.55, '#e8f0d8'); G.addColorStop(1, '#fffbe0'); g.fillStyle = G; g.fillRect(0, 0, 64, 256);
+  for (const x of [12, 22, 42, 52]) garis(g, x, 256, x, 0, 'rgba(60,90,30,.28)', 2); garis(g, 32, 256, 32, 0, 'rgba(255,255,225,.85)', 4); });
+const kulitTex = (dasar) => paint(256, 256, (g) => { const r = acakDetail(73); g.fillStyle = dasar; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 260; i++) { const x = r() * 256, y = r() * 256, p = 15 + r() * 60; garis(g, x, y, x + r() * 8 - 4, y + p, r() < .6 ? 'rgba(30,18,8,.5)' : 'rgba(255,225,180,.28)', 1 + r() * 4); }
+  for (let i = 0; i < 12; i++) { const x = r() * 256, y = r() * 256; oval(g, x, y, 6 + r() * 7, 10 + r() * 9, 0, 'rgba(35,20,10,.55)'); oval(g, x, y, 3, 5, 0, 'rgba(150,110,70,.6)'); }
+  for (let i = 0; i < 40; i++) oval(g, r() * 256, r() * 256, 3 + r() * 9, 2 + r() * 6, r() * 3, 'rgba(90,130,60,.3)'); }, { repeat: [2, 1] });  // lumut
+function uratTex(ux, uy, ox, oy) {
+  const t = paint(256, 256, (g) => { const r = acakDetail(79); g.fillStyle = '#d6d6d6'; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 500; i++) oval(g, r() * 256, r() * 256, 1 + r() * 4, 1 + r() * 3, r() * 3, r() < .5 ? 'rgba(80,80,80,.18)' : 'rgba(255,255,255,.4)');
+    for (let y = 250; y > 10; y -= 22) for (const s of [-1, 1]) garis(g, 128, y, 128 + s * 125, y - 48, 'rgba(255,255,255,.85)', 3);
+    garis(g, 128, 256, 128, 0, '#ffffff', 9); });
+  t.repeat.set(ux, uy); t.offset.set(ox, oy); return t;
+}
 // butiran netral untuk bahan polos: warna asli tetap, hanya dapat serat dan relief
 const butirTex = paint(256, 256, (g) => { g.fillStyle = '#f2f2f2'; g.fillRect(0, 0, 256, 256); const r = acakDetail(61);
   for (let i = 0; i < 2600; i++) oval(g, r() * 256, r() * 256, 1 + r() * 4, 1 + r() * 2, r() * 3.14, r() < .5 ? 'rgba(90,90,90,.18)' : 'rgba(255,255,255,.35)'); }, { repeat: [2, 2] });
 function teksturkan() {
   scene.traverse((o) => { const m = o.material;
     if (!o.isMesh || !m?.isMeshLambertMaterial || m.map || m.transparent) return;
-    m.map = m.bumpMap = butirTex; m.bumpScale = 1; m.needsUpdate = true; });
+    m.map = m.bumpMap = o.geometry === tuft ? bilahTex : butirTex; m.bumpScale = 1; m.needsUpdate = true; });
 }
 // benda berulang: satu InstancedMesh, posisi/ukuran/warna acak
 const dummy = new THREE.Object3D();
@@ -63,23 +77,23 @@ function scatter(geo, mat, n, place, cols) {
 const side = () => rnd() < .5 ? -1 : 1;
 const lumpy = (r, det, amt) => { const g = new THREE.IcosahedronGeometry(r, det), p = g.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + (vnoise(v.x * 7 + v.z * 5, v.y * 7, 3) - .5) * amt); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
 const bulat = (amt) => { const g = new THREE.SphereGeometry(1, 36, 26), p = g.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + (vnoise(v.x * 3.2 + v.z * 2.3, v.y * 3.2, 3) - .5) * amt); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
-const leafGeo = bulat(.34), white = () => matte({ color: 0xffffff }), rimbun = () => relief(daunTex, 6);
+const leafGeo = bulat(.34), white = () => matte({ color: 0xffffff }), rimbun = () => relief(daunTex, 2.5);
 const GREENS = ['#3f7d38', '#4f9140', '#5fa347', '#2f6b35', '#6fae45'];
 const tuft = (() => {
-  const titik = [], indeks = [];
+  const titik = [], indeks = [], uv = [];
   for (let b = 0; b < 5; b++) {
     const a = b * 1.256 + .4, c = Math.cos(a), s = Math.sin(a), tinggi = .17 + (b % 3) * .045, o = titik.length / 3;
-    for (const [maju, y, lebar] of [[.008, 0, .014], [.03, tinggi * .6, .01], [.085, tinggi, .001]]) for (const sisi of [-1, 1]) titik.push(c * maju - s * lebar * sisi, y, s * maju + c * lebar * sisi);
+    for (const [maju, y, lebar] of [[.008, 0, .014], [.03, tinggi * .6, .01], [.085, tinggi, .001]]) for (const sisi of [-1, 1]) { titik.push(c * maju - s * lebar * sisi, y, s * maju + c * lebar * sisi); uv.push((sisi + 1) / 2, y / tinggi); }
     for (const q of [0, 2]) { const [p0, p1, p2, p3] = [o + q, o + q + 1, o + q + 2, o + q + 3]; indeks.push(p0, p1, p2, p1, p3, p2, p0, p2, p1, p1, p2, p3); }  // dua sisi
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(titik, 3)); g.setIndex(indeks); g.computeVertexNormals();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(titik, 3)); g.setIndex(indeks); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
   const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);  // diterangi seperti tanah, tidak gelap sebelah
   return g;
 })();
 // helai daun kecil di tepi tajuk pohon dekat, supaya siluetnya tidak bulat mulus
 const lembar = (() => { const s = new THREE.Shape(); s.moveTo(0, -.11); s.quadraticCurveTo(.075, 0, 0, .12); s.quadraticCurveTo(-.075, 0, 0, -.11); return new THREE.ShapeGeometry(s, 4); })();
 function rimbunDaun(pusat, per) {  // pusat: [x, y, z, radius]
-  const r = acakDetail(51 + pusat.length), m = new THREE.InstancedMesh(lembar, matte({ color: 0xffffff, side: THREE.DoubleSide }), pusat.length * per);
+  const r = acakDetail(51 + pusat.length), m = new THREE.InstancedMesh(lembar, matte({ color: 0xffffff, side: THREE.DoubleSide, map: uratTex(1 / .08, 1 / .23, .5, .48) }), pusat.length * per);
   for (let i = 0; i < m.count; i++) {
     const [x, y, z, R] = pusat[Math.floor(i / per)], u = r() * 2 - 1, a = r() * 6.283, k = Math.sqrt(1 - u * u), d = R * (.92 + r() * .3);
     dummy.position.set(x + Math.cos(a) * k * d, y + u * d, z + Math.sin(a) * k * d); dummy.rotation.set(r() * 6.28, r() * 6.28, r() * 6.28); dummy.scale.setScalar(.7 + r() * .8); dummy.updateMatrix();
@@ -111,18 +125,21 @@ function rumah(x, z, ry, wallCol, roofCol, w = 3) {
 const WALLS = ['#e8d9b5', '#a9cfc0', '#f0c9a0', '#cfd9e8', '#e8c0c0', '#d9d08a'], ROOFS = ['#b8502f', '#a3452a', '#8d3b2c', '#c4632f', '#6f7f8f'];
 const trunk = new THREE.CylinderGeometry(.09, .15, 1, 7); trunk.translate(0, .5, 0);
 function pohon(spots) {
-  scatter(trunk, matte({ color: 0x6b4a2f }), spots.length, (d, i) => { const [x, z, s] = spots[i]; d.position.set(x, 0, z); d.scale.set(s, 1.5 * s, s); });
+  scatter(trunk, relief(kulitTex('#6b4a2f'), 4), spots.length, (d, i) => { const [x, z, s] = spots[i]; d.position.set(x, 0, z); d.scale.set(s, 1.5 * s, s); });
   scatter(leafGeo, rimbun(), spots.length * 5, (d, i) => { const [x, z, s] = spots[Math.floor(i / 5)], k = i % 5; d.position.set(x + [0, -.6, .6, .1, -.15][k] * s, (1.75 + [.55, .1, .2, 0, .9][k]) * s, z + [0, .1, -.1, .5, -.2][k] * s); d.scale.setScalar([.75, .55, .58, .52, .45][k] * s); d.rotation.set(rr(0, 6), rr(0, 6), 0); }, GREENS);
   const dekat = spots.filter(([, z]) => z > -30);
   if (dekat.length) rimbunDaun(dekat.flatMap(([x, z, s]) => [0, 1, 2, 3, 4].map((k) => [x + [0, -.6, .6, .1, -.15][k] * s, (1.75 + [.55, .1, .2, 0, .9][k]) * s, z + [0, .1, -.1, .5, -.2][k] * s, [.75, .55, .58, .52, .45][k] * s * .34 * 2.9])), 45);
 }
 // pisang
 const daun = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(.42, .45, 0, 1.6); s.quadraticCurveTo(-.42, .45, 0, 0); const g = new THREE.ShapeGeometry(s, 16), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setZ(i, y * y * .28 - Math.abs(p.getX(i)) * .3); } g.computeVertexNormals(); return g; })();
-const daunMat = matte({ color: 0x5ea63a, side: THREE.DoubleSide }), urat = matte({ color: 0xb9d96a });
-function pisang(x, z, s) { const g = group(null, x, 0, z); g.scale.setScalar(s); cyl(g, .07, .12, 1.3, matte({ color: 0x8aa54f }), 0, .65, 0); for (let i = 0; i < 9; i++) { const l = group(g, 0, 1.2 + (i % 3) * .12, 0, i * 2.4); l.rotation.order = 'YXZ'; l.rotation.x = rr(.25, 1.05); add(l, daun, daunMat); cyl(l, .012, .018, 1.3, urat, 0, .65, .03); } }
+const daunMat = matte({ color: 0x5ea63a, side: THREE.DoubleSide, map: uratTex(1 / .84, 1 / 1.6, .5, 0) }), urat = matte({ color: 0xb9d96a });
+function pisang(x, z, s) { const g = group(null, x, 0, z); g.scale.setScalar(s); cyl(g, .07, .12, 1.3, relief(kulitTex('#8aa54f'), 2), 0, .65, 0); for (let i = 0; i < 9; i++) { const l = group(g, 0, 1.2 + (i % 3) * .12, 0, i * 2.4); l.rotation.order = 'YXZ'; l.rotation.x = rr(.25, 1.05); add(l, daun, daunMat); cyl(l, .012, .018, 1.3, urat, 0, .65, .03); } }
 const bambu = matte({ color: 0xc9a558 });
 function pagar(sx, z0, z1, jalan = () => 0) { for (let z = z0; z > z1; z -= .22) cyl(scene, .03, .03, rr(.58, .7), bambu, jalan(z) + sx, .32, z, { n: 6 }); for (let z = z0; z > z1; z -= 1) for (const y of [.24, .5]) cyl(scene, .022, .022, 1.02, bambu, jalan(z - .5) + sx, y, z - .5, { r: [Math.PI / 2, 0, 0], n: 6 }); }
-const teksturAir = () => paint(256, 256, (g) => { g.fillStyle = '#3f97a8'; g.fillRect(0, 0, 256, 256); mottle(g, 256, 256, .18, 6, 14, 21); for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(230,252,255,${rr(.25, .7)})`; g.fillRect(rr(0, 240), rr(0, 254), rr(8, 30), 2); } }, { repeat: [20, 1] });
+const teksturAir = () => paint(256, 256, (g) => { g.fillStyle = '#3f97a8'; g.fillRect(0, 0, 256, 256); mottle(g, 256, 256, .18, 6, 14, 21); for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(230,252,255,${rr(.25, .7)})`; g.fillRect(rr(0, 240), rr(0, 254), rr(8, 30), 2); }
+  const r = acakDetail(97); g.lineWidth = 1.5;  // riak lengkung, pantulan gelap, buih
+  for (let i = 0; i < 150; i++) { const x = r() * 256, y = r() * 256, p = 6 + r() * 20; g.strokeStyle = r() < .5 ? 'rgba(15,70,90,.5)' : 'rgba(200,245,255,.55)'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + p / 2, y - 3 - r() * 4, x + p, y); g.stroke(); }
+  for (let i = 0; i < 40; i++) oval(g, r() * 256, r() * 256, .6 + r() * 1.4, .6 + r(), 0, 'rgba(255,255,255,.4)'); }, { repeat: [20, 1] });
 
 // ---------- bahan kayu & kain ----------
 const bahanKayu = (warna = '#a8682f') => relief(woodTex(warna), 2);

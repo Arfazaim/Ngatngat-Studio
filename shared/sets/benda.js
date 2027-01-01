@@ -166,7 +166,7 @@ cahaya = (n) => { mobil.g.visible = suv.g.visible = false; for (const g of mobil
 // ---------- model 3D dari berkas (milik pengguna) di shared/model/<nama>/model.dae ----------
 // const innova = await muatModel('innova');  innova.set(x, z, arah). Hilang sendiri di frame berikutnya.
 const modelSemua = [];
-async function muatModel(nama, { panjang = 2.8, putar = 0, buang = [] } = {}) {
+async function muatModel(nama, { panjang = 2.8, tinggi = 1.72, putar = 0, buang = [] } = {}) {
   const isi = (await new ColladaLoader().loadAsync(`model/${nama}/model.dae`)).scene;
   const garisTepi = []; isi.traverse((o) => { if (o.isLine) garisTepi.push(o); if (o.isCamera || o.isLight) o.visible = false; if (o.isMesh) { o.castShadow = o.receiveShadow = true; for (const m of [o.material].flat()) m.side = THREE.DoubleSide; } });
   isi.traverse((o) => { if (buang.includes(o.name)) garisTepi.push(o); });
@@ -177,8 +177,25 @@ async function muatModel(nama, { panjang = 2.8, putar = 0, buang = [] } = {}) {
   wadah.rotation.y = (awal.x > awal.z ? Math.PI / 2 : 0) + putar;  // sumbu panjang mobil ke arah z
   g.add(wadah); scene.add(g);
   const b = new THREE.Box3().setFromObject(wadah), c = b.getCenter(new THREE.Vector3()); wadah.position.set(-c.x, -b.min.y, -c.z);
+  const putarRoda = velgPutar(g, isi.getObjectByName('group_7'));
+  // tinggi mobil setara karakter: seluruh grup (lampu, velg, asap) ikut membesar
+  const skala = tinggi / b.getSize(new THREE.Vector3()).y; g.scale.setScalar(skala);
   g.visible = false; modelSemua.push(g);
-  return { g, wadah, isi, set(x, z, arah = 0) { g.visible = true; g.position.set(x, 0, z); g.rotation.y = arah; } };
+  return { g, wadah, isi, set(x, z, arah = 0) { g.visible = true; g.position.set(x, 0, z); g.rotation.y = arah; putarRoda((x * Math.sin(arah) + z * Math.cos(arah)) / skala); } };
+}
+// velg berjari-jari di atas empat roda, berputar menurut jarak tempuh (dipanggil saat g masih di titik nol)
+function velgPutar(g, roda) {
+  if (!roda) return () => {};
+  g.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(roda), r = (b.max.y - b.min.y) / 2;
+  const bahan = new THREE.MeshStandardMaterial({ color: 0xc4cad2, metalness: .3, roughness: .35 });
+  const velg = [-1, 1].flatMap((sisi) => [b.min.z + r, b.max.z - r].map((z) => {
+    const v = new THREE.Group(); v.position.set((sisi > 0 ? b.max.x : b.min.x) + sisi * .006, b.min.y + r, z);
+    v.add(new THREE.Mesh(new THREE.TorusGeometry(r * .6, r * .07, 8, 28).rotateY(Math.PI / 2), bahan));
+    for (let i = 0; i < 5; i++) v.add(new THREE.Mesh(new THREE.BoxGeometry(.012, r * .56, r * .13).translate(0, r * .3, 0).rotateX(i * Math.PI * .4), bahan));
+    g.add(v); return v;
+  }));
+  return (jarak) => { for (const v of velg) v.rotation.x = jarak / r; };
 }
 const cahayaModel = cahaya;
 cahaya = (n) => { for (const g of modelSemua) g.visible = false; cahayaModel(n); };

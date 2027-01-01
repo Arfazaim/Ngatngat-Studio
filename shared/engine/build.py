@@ -23,7 +23,7 @@ for nama in re.findall(r"muatModel\('([\w-]+)'", scene):  # salin hanya model ya
 first = scene.split('\n', 1)[0]
 baca = lambda f: (repo / 'shared' / f).read_text(encoding='utf-8')
 if first.startswith('// @set '):  # komponen + latar + karakter bersama
-    scene = '\n'.join([baca('komponen.js'), baca('sets/' + first[8:].strip() + '.js'), baca('sets/lokasi.js'), baca('sets/efek.js'), baca('sets/karakter.js'), baca('sets/hantu.js'), baca('sets/komedi.js'), baca('sets/benda.js'), baca('grafik.js'), scene])
+    scene = '\n'.join([baca('komponen.js'), baca('sets/' + first[8:].strip() + '.js'), baca('sets/lokasi.js'), baca('sets/efek.js'), baca('sets/karakter.js'), baca('sets/hantu.js'), baca('sets/komedi.js'), baca('sets/benda.js'), baca('sets/detail.js'), baca('grafik.js'), scene])
 elif first.startswith('// @komponen'):  # pustaka komponen saja
     scene = baca('komponen.js') + '\n' + scene
 
