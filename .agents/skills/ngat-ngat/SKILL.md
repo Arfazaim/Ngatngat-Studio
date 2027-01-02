@@ -75,34 +75,34 @@ Bahan: rumput, tanah, daun, tembok, genteng, air (`teksturAir`), kayu (`bahanKay
 - Komponen baru atau perubahan hanya kalau diminta. Setelah mengubah, render `_katalog-komponen` (still 0) dan `_contoh-kampung`.
 
 ## Pack hantu (`shared/sets/hantu.js`)
-Gelombang 1: `pocong`, `kuntilanak`, `tuyul`, `genderuwo`. Gelombang 2: `sundelbolong` (dari belakang, tanpa lubang), `wewe`, `susterngesot`, `banaspati`. Pakai `pocong.set(x, y, z, { t })` di antara `mulaiFrame` dan `akhirFrame`; geraknya otomatis dari `t`. Desain sendiri, tanpa darah, tidak meniru film, tidak mengolok-olok pocong. Munculkan bertahap (lihat bagian Horor). Katalog: `episodes/_katalog-hantu/` dan `episodes/_katalog-hantu-2/`. Hantu baru hanya kalau diminta, pakai `makeHantu`.
+Gelombang 1: `pocong`, `kuntilanak`, `tuyul`, `genderuwo`. Gelombang 2: `sundelbolong` (dari belakang, tanpa lubang), `wewe`, `susterngesot`, `banaspati`. Pakai `pocong.set(x, y, z, { t })` di antara `mulaiFrame` dan `akhirFrame`; geraknya otomatis dari `t`. Desain sendiri, tanpa darah, tidak meniru film, tidak mengolok-olok pocong. Munculkan bertahap (lihat bagian Horor). Katalog: `katalog/_katalog-hantu/` dan `katalog/_katalog-hantu-2/`. Hantu baru hanya kalau diminta, pakai `makeHantu`.
 
 ## Lokasi malam (`shared/sets/lokasi.js`, butuh `// @set kampung`)
-Panggil `lokasi('posronda' | 'kebunpisang' | 'kuburan')` di antara `mulaiFrame` dan `akhirFrame`; tanpa panggilan, tampil desa. Titik tengah (0,0,0), kamera dari +z, contoh `cam.position.set(0, 2.9, 7.6); cam.lookAt(0, 1.2, -2)`. Untuk malam (`malam: true`). Katalog: `episodes/_katalog-lokasi/`.
+Panggil `lokasi('posronda' | 'kebunpisang' | 'kuburan')` di antara `mulaiFrame` dan `akhirFrame`; tanpa panggilan, tampil desa. Titik tengah (0,0,0), kamera dari +z, contoh `cam.position.set(0, 2.9, 7.6); cam.lookAt(0, 1.2, -2)`. Untuk malam (`malam: true`). Katalog: `katalog/_katalog-lokasi/`.
 
 ## Efek horor (`shared/sets/efek.js`)
-Panggil di antara `mulaiFrame` dan `akhirFrame`, sesudah `lokasi()`: `kabutTebal(t, tebal)`, `kedip(t, kuat)` (lampu dan gambar meredup tersendat), `bayangan(k, z)` dengan `k` 0 ke 1 untuk siluet melintas. Pakai hemat: satu efek per momen tegang. Contoh: `episodes/_demo-efek/`.
+Panggil di antara `mulaiFrame` dan `akhirFrame`, sesudah `lokasi()`: `kabutTebal(t, tebal)`, `kedip(t, kuat)` (lampu dan gambar meredup tersendat), `bayangan(k, z)` dengan `k` 0 ke 1 untuk siluet melintas. Pakai hemat: satu efek per momen tegang. Contoh: `katalog/_demo-efek/`.
 
 ## Suara horor (`shared/suara.py`)
-Di `audio.py` episode: `sys.path.insert(0, '../../shared'); from suara import *`. Suasana: `dengung angin jangkrik`. Kejadian: `detak ketuk kentongan derit langkah bisik tawa geram lompat api setrum lewat stinger tetes lolong`. Taruh dengan `Mix(DUR).put(detik, bunyi(), gain)`, lalu campur di bawah suara narasi. `stinger` cukup sekali per video. Contoh: `episodes/_demo-efek/audio.py`.
+Di `audio.py` episode: `sys.path.insert(0, '../../shared'); from suara import *`. Suasana: `dengung angin jangkrik`. Kejadian: `detak ketuk kentongan derit langkah bisik tawa geram lompat api setrum lewat stinger tetes lolong`. Taruh dengan `Mix(DUR).put(detik, bunyi(), gain)`, lalu campur di bawah suara narasi. `stinger` cukup sekali per video. Contoh: `katalog/_demo-efek/audio.py`.
 
 ## Jumpscare (`shared/sets/hantu.js`)
-`jumpscare(k, t, 'wewe' | 'pocong')` menampilkan wajah hantu selayar penuh (bawaan Wewe); `k` 0 ke 1 selama sekitar 1 detik, panggil sesudah `lokasi()`. Suara: `jeritan()` di detik yang sama, dan beri hening 1 detik sebelumnya. Maksimal 3 kali per video. Contoh: `episodes/_demo-jumpscare/`.
+`jumpscare(k, t, 'wewe' | 'pocong')` menampilkan wajah hantu selayar penuh (bawaan Wewe); `k` 0 ke 1 selama sekitar 1 detik, panggil sesudah `lokasi()`. Suara: `jeritan()` di detik yang sama, dan beri hening 1 detik sebelumnya. Maksimal 3 kali per video. Contoh: `katalog/_demo-jumpscare/`.
 
 ## Komedi (`shared/sets/komedi.js`)
-`pantatBesar(x, z, k, t)` (k 0 ke 1, di posisi karakter), `const a = hanyut(x, z, t)` lalu karakter diletakkan di `a.x, a.y`, `burungDigidaw.set(x, y, z, { t })` dan `burungKumis`. Suara: `pop`, `arus`. Contoh: `episodes/_demo-komedi/`.
+`pantatBesar(x, z, k, t)` (k 0 ke 1, di posisi karakter), `const a = hanyut(x, z, t)` lalu karakter diletakkan di `a.x, a.y`, `burungDigidaw.set(x, y, z, { t })` dan `burungKumis`. Suara: `pop`, `arus`. Contoh: `katalog/_demo-komedi/`.
 
 ## Benda dan Dika (`shared/sets/benda.js`)
-Karakter `dika` (anak kecil) dipakai seperti karakter lain. Benda: `sandal`, `kapal`, `kapal2`, `pelepah` diletakkan dengan `.set(x, y, z, { t })`. Benda pegangan `hp`, `obor`, `obor2`, `panci`, `senter`: `genggam(obor, x, y, z, tinggiKarakter, sisi, t)` dengan x,y,z = posisi karakter dan sisi 1 kanan / -1 kiri. Tinggi: raka 1.55, sri 1.5, darmo 1.62, dika 1.1. Contoh: `episodes/_katalog-benda/`.
+Karakter `dika` (anak kecil) dipakai seperti karakter lain. Benda: `sandal`, `kapal`, `kapal2`, `pelepah` diletakkan dengan `.set(x, y, z, { t })`. Benda pegangan `hp`, `obor`, `obor2`, `panci`, `senter`: `genggam(obor, x, y, z, tinggiKarakter, sisi, t)` dengan x,y,z = posisi karakter dan sisi 1 kanan / -1 kiri. Tinggi: raka 1.55, sri 1.5, darmo 1.62, dika 1.1. Contoh: `katalog/_katalog-benda/`.
 
 ## Desa kedua (`// @set kampung2`)
-Jembatan di z = -4.5, warung kiri dan pos ronda kanan di z = -8.7, alun-alun berberingin (-3.6, -16.5), jalan bercabang ke kebun pisang (kiri) dan kuburan (kanan) di z = -17, musala (3.4, -27.5), sawah z -31..-44. Karakter depan di z 0..2. Desa lama (`kampung`) tetap dipakai episode lama. Contoh: `episodes/_contoh-kampung2/`.
+Jembatan di z = -4.5, warung kiri dan pos ronda kanan di z = -8.7, alun-alun berberingin (-3.6, -16.5), jalan bercabang ke kebun pisang (kiri) dan kuburan (kanan) di z = -17, musala (3.4, -27.5), sawah z -31..-44. Karakter depan di z 0..2. Desa lama (`kampung`) tetap dipakai episode lama. Contoh: `katalog/_contoh-kampung2/`.
 
 ## Mobil
-`mobil.set(x, z, arah, { lampu })` menampilkan MPV abu-abu, `suv.set(...)` SUV putih (desain orisinal, tanpa merek); `arah` 0 menghadap kamera. Untuk jalan, ubah `z` terhadap `t` (roda tidak berputar). Contoh: `episodes/_katalog-mobil/`.
+`mobil.set(x, z, arah, { lampu })` menampilkan MPV abu-abu, `suv.set(...)` SUV putih (desain orisinal, tanpa merek); `arah` 0 menghadap kamera. Untuk jalan, ubah `z` terhadap `t` (roda tidak berputar). Contoh: `katalog/_katalog-mobil/`.
 
 ## Kit grafik (`shared/grafik.js`)
-Mati secara bawaan. Panggil di luar `renderAt`, sekali per scene. Contoh: `episodes/_demo-grafik/`.
+Mati secara bawaan. Panggil di luar `renderAt`, sekali per scene. Contoh: `katalog/_demo-grafik/`.
 - `grafik({ gaya: 'sore' | 'malam' | 'horor', bloom: .7, pbr: true })`: PBR, emissive bloom, color grading. Panggil TERAKHIR, sesudah benda di bawah.
 - `padangRumput({ x, z, lebar, dalam, tinggi, n })`: rumput instancing bergoyang.
 - `genangan(x, z, lebar, dalam)`: pantulan planar.
@@ -112,7 +112,7 @@ Mati secara bawaan. Panggil di luar `renderAt`, sekali per scene. Contoh: `episo
 - `softbox(x, y, z, { kuat, ke })`: cahaya utama lembut, hanya pada bahan PBR.
 - `lampuPraktis(x, y, z, { kuat, jarak, kedip })`: bola lampu yang ikut menerangi.
 - `uap(x, y, z, { tinggi, lebar, kuat })`: uap naik.
-- `grafik({ dof: { fokus, rentang, kabur } })`: depth of field; geser dengan `.fokus(jarak)` di `renderAt`. Contoh: `episodes/_demo-grafik2/`.
+- `grafik({ dof: { fokus, rentang, kabur } })`: depth of field; geser dengan `.fokus(jarak)` di `renderAt`. Contoh: `katalog/_demo-grafik2/`.
 - Semua efek bergerak hanya kalau `grafik()` dipanggil.
 
 **WAJIB untuk setiap video baru (permintaan pemilik, 1 Jan 2027):** pasang semua teknik di tabel "Teknik grafik" pada `scene.js` (episode lama tidak diubah).
@@ -151,18 +151,21 @@ Mati secara bawaan. Panggil di luar `renderAt`, sekali per scene. Contoh: `episo
 - Latar harus detail: rumah, pohon, properti kecil, dan tekstur aus di depan, tengah, dan belakang frame. Desain dan merek tetap buatan sendiri.
 
 ## Lokasi kaya detail (`shared/sets/detail.js`, butuh `// @set kampung` atau `kampung2`)
-Panggil `lokasi('warungdekat' | 'desaramai')` di antara `mulaiFrame` dan `akhirFrame`. Katalog: `episodes/_katalog-detail/` (still 1, 3, 5).
+Panggil `lokasi('warungdekat' | 'desaramai')` di antara `mulaiFrame` dan `akhirFrame`. Katalog: `katalog/_katalog-detail/` (still 1, 3, 5).
 - `warungdekat`: karakter di z 0..0.5, kamera `position.set(0, 2, 5)`, `lookAt(0, 1.35, -1.6)`. Cocok dengan `gaya: 'warung'`.
 - `desaramai`: kamera tinggi `position.set(0, 4.2, 8.2)`, `lookAt(0, .6, -6)`; karakter di jalan (|x| < 1.1).
 - Efek yang ditempel pada posisi desa (genangan, uap, berkas, lampu) tidak ikut pindah: letakkan ulang sesuai lokasi.
 
+## Kit rumah baru (`shared/sets/detail.js`, butuh `// @set`)
+`rumahBaru(x, z, ry, { tembok, atap, w })`, panggil di luar `renderAt`. Tembok: `bata`, `cat`, `bilik`, `papan`. Atap: `genteng`, `seng`, `ijuk`, `asbes`. Teras menghadap +z. Rumah ini tetap terlihat saat `lokasi()` dipakai, jadi sembunyikan sendiri bila perlu. Katalog: `katalog/_katalog-rumah/`.
+
 ## Model 3D dari berkas
-`const innova = await muatModel('innova', { buang: ['group_24'] });` di luar `renderAt`, lalu `innova.set(x, z, arah)`; `arah` 0 menghadap kamera. Berkas di `shared/model/innova/` (milik pemilik repo). Contoh: `episodes/_katalog-innova/`.
+`const innova = await muatModel('innova', { buang: ['group_24'] });` di luar `renderAt`, lalu `innova.set(x, z, arah)`; `arah` 0 menghadap kamera. Berkas di `shared/model/innova/` (milik pemilik repo). Contoh: `katalog/_katalog-innova/`.
 
 Modifikasi ceper + lampu biru + asap hitam: `const cumi = cumiDarat(await muatModel('innova', { buang: ['group_24'] }));` lalu `cumi.set(x, z, arah, { t, asap: 1 })` (`asap` 0 sampai 1).
 
 ## Set kampung (gaya yang disetujui, 27 Des 2026)
-Untuk episode baru, pakai set ini. Salin `episodes/_contoh-kampung/scene.js`; baris pertamanya `// @set kampung`. Jangan menyalin dunia dari episode 001.
+Untuk episode baru, pakai set ini. Salin `katalog/_contoh-kampung/scene.js`; baris pertamanya `// @set kampung`. Jangan menyalin dunia dari episode 001.
 
 - Isi `shared/sets/kampung.js`: rumah genteng, warung Pak Darmo, jalan tanah, sungai + jembatan, pagar, pohon, bukit, tiang listrik, asap, warga lewat, cahaya sore/malam, dan cahaya di karakter.
 - Tiap frame: `mulaiFrame(t, { malam })` -> `raka.set(x, y, z, opsi)` (juga `sri`, `darmo`, `oyen`; yang tidak di-set tidak tampil) -> atur `cam` -> `akhirFrame()`.

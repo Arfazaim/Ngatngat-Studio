@@ -11,3 +11,6 @@ node_modules/
 __pycache__/
 .venv/
 
+
+katalog/*/build/
+katalog/*/out/

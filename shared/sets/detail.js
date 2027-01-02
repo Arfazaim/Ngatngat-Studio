@@ -99,3 +99,45 @@
     kabut(-4, -20, 5); kabut(4, -24, 5);
   });
 }
+
+// ---------- kit rumah baru: rumahBaru(x, z, ry, { tembok, atap, w }) ----------
+const TEMBOK_RUMAH = {
+  bata: (g, r) => { g.fillStyle = '#c9b49a'; g.fillRect(0, 0, 512, 256);
+    for (let y = 0, b = 0; y < 256; y += 22, b++) for (let x = b % 2 ? -26 : 0; x < 512; x += 52) { g.fillStyle = ['#a4472f', '#b5573a', '#93402c', '#bd6844'][(r() * 4) | 0]; g.fillRect(x + 2, y + 2, 48, 18); g.fillStyle = 'rgba(255,225,200,.2)'; g.fillRect(x + 2, y + 2, 48, 3); } },
+  cat: (g, r) => { g.fillStyle = '#bfe0d2'; g.fillRect(0, 0, 512, 256); mottle(g, 512, 256, .1, 9, 6, 91);
+    for (let i = 0; i < 9; i++) { const x = r() * 512, y = 150 + r() * 100; for (let k = 0; k < 14; k++) oval(g, x + r() * 40 - 20, y + r() * 24 - 12, 4 + r() * 10, 3 + r() * 7, r() * 3, k % 3 ? '#a9a294' : '#a4472f'); }
+    for (let i = 0; i < 6; i++) { let x = r() * 512, y = r() * 150; for (let k = 0; k < 6; k++) { const x2 = x + r() * 24 - 12, y2 = y + 6 + r() * 14; garis(g, x, y, x2, y2, 'rgba(60,50,40,.45)', 1.5); x = x2; y = y2; } } },
+  bilik: (g, r) => { g.fillStyle = '#8a6a34'; g.fillRect(0, 0, 512, 256);
+    for (let y = 0; y < 256; y += 16) for (let x = 0; x < 512; x += 16) { const datar = ((x + y) / 16) % 2; g.fillStyle = ['#c9a45c', '#b8914c', '#d6b56e'][(r() * 3) | 0]; g.fillRect(x + 1, y + 1, datar ? 15 : 13, datar ? 13 : 15); garis(g, x + 2, y + 8, x + 14, y + 8, 'rgba(90,60,20,.35)', 1); } },
+  papan: (g, r) => { for (let x = 0; x < 512; x += 34) { g.fillStyle = ['#8a5a32', '#7a4c2a', '#99683c'][(r() * 3) | 0]; g.fillRect(x, 0, 34, 256); g.fillStyle = 'rgba(25,12,5,.75)'; g.fillRect(x, 0, 3, 256);
+      for (let i = 0; i < 7; i++) { const px = x + 6 + r() * 24; garis(g, px, r() * 100, px + r() * 6 - 3, 150 + r() * 106, 'rgba(50,25,10,.35)', 1.5); }
+      oval(g, x + 17, 30 + r() * 200, 3, 6, 0, 'rgba(35,15,5,.8)'); for (const y of [14, 238]) oval(g, x + 17, y, 2.5, 2.5, 0, '#3b3b3b'); } },
+};
+const ATAP_RUMAH = {
+  genteng: (g, r) => { for (let y = 0; y < 256; y += 28) for (let x = (y / 28) % 2 ? -12 : 0; x < 256; x += 24) { g.fillStyle = ['#b8502f', '#a3452a', '#c4632f', '#8d3b2c'][(r() * 4) | 0]; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 23, y); g.lineTo(x + 23, y + 20); g.quadraticCurveTo(x + 11, y + 32, x, y + 20); g.fill(); garis(g, x + 7, y + 2, x + 7, y + 22, 'rgba(255,215,180,.4)', 3); } },
+  seng: (g, r) => { for (let x = 0; x < 256; x += 16) { const G = g.createLinearGradient(x, 0, x + 16, 0); G.addColorStop(0, '#5a646b'); G.addColorStop(.5, '#c3ccd2'); G.addColorStop(1, '#5a646b'); g.fillStyle = G; g.fillRect(x, 0, 16, 256); }
+    for (let i = 0; i < 70; i++) oval(g, r() * 256, r() * 256, 2 + r() * 7, 4 + r() * 20, 0, 'rgba(150,75,30,.45)'); for (const y of [20, 128, 236]) for (let x = 8; x < 256; x += 32) oval(g, x, y, 2.5, 2.5, 0, '#33383c'); },
+  ijuk: (g, r) => { g.fillStyle = '#3a2c1c'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { const x = r() * 256, y = r() * 256; garis(g, x, y, x + r() * 6 - 3, y + 8 + r() * 18, ['#6b5030', '#8a6b40', '#4a3822', '#a38a58'][(r() * 4) | 0], 1.5); }
+    for (let y = 60; y < 256; y += 64) { g.fillStyle = 'rgba(15,8,2,.45)'; g.fillRect(0, y, 256, 6); } },
+  asbes: (g, r) => { g.fillStyle = '#9ea29c'; g.fillRect(0, 0, 256, 256); mottle(g, 256, 256, .14, 12, 12, 93); for (let x = 0; x < 256; x += 32) { g.fillStyle = 'rgba(40,45,40,.35)'; g.fillRect(x, 0, 6, 256); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x + 14, 0, 6, 256); }
+    for (let i = 0; i < 90; i++) oval(g, r() * 256, r() * 256, 2 + r() * 9, 2 + r() * 6, 0, 'rgba(70,95,55,.35)'); },
+};
+function rumahBaru(x, z, ry = 0, { tembok = 'bata', atap = 'genteng', w = 3 } = {}) {
+  if (!TEMBOK_RUMAH[tembok] || !ATAP_RUMAH[atap]) throw new Error(`rumahBaru: tembok/atap tidak ada: ${tembok}/${atap}`);
+  const dinding = relief(paint(512, 256, (g) => TEMBOK_RUMAH[tembok](g, acakDetail(301)), { repeat: [1, 1] }), 2.5);
+  const penutup = relief(paint(256, 256, (g) => ATAP_RUMAH[atap](g, acakDetail(307)), { repeat: [2, 1] }), 4);
+  const g = group(null, x, 0, z, ry), dep = 2.2, kusen = relief(woodTex('#4f3520'), 2), kaca = matte({ color: 0x3d5f74 });
+  blob(g, w + 1.4, 3.8, 0, .3, .55, .02);
+  box(g, w + .2, .24, dep + .9, batu, 0, .12, .3);
+  box(g, w, 1.75, dep, dinding, 0, 1.11, 0);
+  const segitiga = new THREE.Shape(); segitiga.moveTo(-dep / 2, 0); segitiga.lineTo(dep / 2, 0); segitiga.lineTo(0, .95);
+  const sopi = new THREE.ExtrudeGeometry(segitiga, { depth: w - .02, bevelEnabled: false }); sopi.rotateY(Math.PI / 2); sopi.translate(-w / 2 + .01, 0, 0); add(g, sopi, dinding, 0, 1.985, 0);
+  const miring = Math.atan(.95 / (dep / 2)), panjang = Math.hypot(dep / 2, .95) + .38;
+  for (const s of [-1, 1]) box(g, w + .55, .1, panjang, penutup, 0, 2.395, s * (dep / 4 + .1), { r: [s * miring, 0, 0] });
+  cyl(g, .08, .08, w + .6, kusen, 0, 2.975, 0, { r: [0, 0, Math.PI / 2] });
+  box(g, w + .3, .08, 1.1, penutup, 0, 1.88, dep / 2 + .42, { r: [.3, 0, 0] });
+  for (const px of [-w / 2 + .1, w / 2 - .1]) cyl(g, .05, .06, 1.5, kusen, px, .99, dep / 2 + .85, { n: 8 });
+  box(g, .68, 1.32, .05, kusen, 0, .9, dep / 2 + .02); box(g, .54, 1.22, .06, relief(woodTex('#7a4a28', 64, 128, 'y'), 2), 0, .86, dep / 2 + .03);
+  for (const s of [-1, 1]) { const wx = s * w * .31; box(g, .68, .72, .05, kusen, wx, 1.22, dep / 2 + .02); box(g, .54, .58, .06, kaca, wx, 1.22, dep / 2 + .025); for (const k of [-.13, 0, .13]) box(g, .025, .58, .08, kusen, wx + k, 1.22, dep / 2 + .03); }
+  return g;
+}
